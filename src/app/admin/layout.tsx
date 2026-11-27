@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { getSession, destroySession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { AdminNav } from "./nav";
 import { logout } from "./actions";
 
@@ -15,6 +17,12 @@ export default async function AdminLayout({
 }) {
   const session = await getSession();
   if (!session) {
+    redirect("/login");
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: session.sub } });
+  if (!user || !user.active) {
+    await destroySession();
     redirect("/login");
   }
 
@@ -37,18 +45,21 @@ export default async function AdminLayout({
           </div>
 
           <div className="flex-1">
-            <AdminNav role={session.role} />
+            <AdminNav role={user.role} />
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="text-right leading-tight">
+            <Link
+              href="/admin/cuenta"
+              className="text-right leading-tight hover:opacity-70"
+            >
               <p className="text-sm font-semibold text-stone-800">
-                {session.name}
+                {user.name}
               </p>
               <p className="text-xs text-stone-400">
-                {ROLE_LABEL[session.role] ?? session.role}
+                {ROLE_LABEL[user.role] ?? user.role}
               </p>
-            </div>
+            </Link>
             <form action={logout}>
               <button
                 type="submit"

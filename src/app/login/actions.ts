@@ -29,6 +29,10 @@ export async function login(
     return { error: "Email o contraseña incorrectos." };
   }
 
+  if (!user.active) {
+    return { error: "Este usuario está desactivado. Hablá con el dueño." };
+  }
+
   await createSession({ sub: user.id, name: user.name, role: user.role });
   redirect(next.startsWith("/") ? next : "/admin");
 }

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/lib/money";
+import { getSession } from "@/lib/auth";
 import { NewProductForm } from "./new-product-form";
+import { AddStockForm } from "./add-stock-form";
 
 function stockChip(stock: number) {
   if (stock <= 0) {
@@ -18,6 +20,8 @@ export default async function ProductosPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
+  const session = await getSession();
+  const isOwner = session?.role === "DUENO";
   const { q } = await searchParams;
   const search = q?.trim() ?? "";
 
@@ -42,6 +46,14 @@ export default async function ProductosPage({
         <p className="mt-1 text-sm text-stone-500">
           Cargá acá el catálogo de la proveeduría. El código de barras es el
           que lee la pistola en el punto de venta.
+          {!isOwner && (
+            <>
+              {" "}
+              Podés agregar productos nuevos y sumar stock cuando llega
+              mercadería; para cambiar precios o corregir stock hablá con el
+              dueño.
+            </>
+          )}
         </p>
       </div>
 
@@ -101,13 +113,18 @@ export default async function ProductosPage({
                       {p.active ? chip.label : "Inactivo"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/admin/proveeduria/productos/${p.id}/edit`}
-                      className="text-sm font-semibold text-emerald-700 hover:underline"
-                    >
-                      Editar
-                    </Link>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-end gap-3">
+                      <AddStockForm productId={p.id} />
+                      {isOwner && (
+                        <Link
+                          href={`/admin/proveeduria/productos/${p.id}/edit`}
+                          className="text-sm font-semibold text-emerald-700 hover:underline"
+                        >
+                          Editar
+                        </Link>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );

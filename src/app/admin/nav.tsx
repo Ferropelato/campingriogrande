@@ -8,9 +8,10 @@ const LINKS = [
   { href: "/admin", label: "Dashboard", exact: true, roles: ["DUENO", "PROVEEDURIA"] },
   { href: "/admin/proveeduria/pos", label: "Punto de venta", roles: ["DUENO", "PROVEEDURIA"] },
   { href: "/admin/proveeduria/ventas", label: "Ventas", roles: ["DUENO", "PROVEEDURIA"] },
-  { href: "/admin/proveeduria/productos", label: "Productos y stock", roles: ["DUENO"] },
+  { href: "/admin/proveeduria/productos", label: "Productos y stock", roles: ["DUENO", "PROVEEDURIA"] },
   { href: "/admin/reservas", label: "Reservas", roles: ["DUENO", "PROVEEDURIA"] },
   { href: "/admin/finanzas", label: "Finanzas", roles: ["DUENO"] },
+  { href: "/admin/usuarios", label: "Usuarios", roles: ["DUENO"] },
 ];
 
 export function AdminNav({ role }: { role: $Enums.Role }) {

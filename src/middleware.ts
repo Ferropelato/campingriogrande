@@ -17,10 +17,12 @@ export async function middleware(req: NextRequest) {
   try {
     const { payload } = await jwtVerify(token, secret);
 
-    const ownerOnlyPaths = ["/admin/proveeduria/productos", "/admin/finanzas"];
-    const ownerOnly = ownerOnlyPaths.some((p) =>
-      req.nextUrl.pathname.startsWith(p)
-    );
+    const { pathname } = req.nextUrl;
+    const ownerOnly =
+      pathname.startsWith("/admin/finanzas") ||
+      pathname.startsWith("/admin/usuarios") ||
+      /^\/admin\/proveeduria\/productos\/[^/]+\/edit$/.test(pathname);
+
     if (ownerOnly && payload.role !== "DUENO") {
       return NextResponse.redirect(new URL("/admin/proveeduria/pos", req.url));
     }

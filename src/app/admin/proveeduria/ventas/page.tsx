@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/lib/money";
+import { getSession } from "@/lib/auth";
 
 const PAYMENT_LABEL: Record<string, string> = {
   EFECTIVO: "Efectivo",
@@ -7,32 +8,81 @@ const PAYMENT_LABEL: Record<string, string> = {
   A_CUENTA: "A la parcela/cabaña",
 };
 
-export default async function VentasPage() {
-  const sales = await prisma.sale.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 50,
-    include: {
-      soldBy: { select: { name: true } },
-      items: { include: { product: { select: { name: true, unit: true } } } },
-    },
-  });
+export default async function VentasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cajero?: string }>;
+}) {
+  const session = await getSession();
+  const isOwner = session?.role === "DUENO";
+  const { cajero } = await searchParams;
+  const effectiveUserId = isOwner ? cajero || undefined : session?.sub;
+
+  const [sales, users] = await Promise.all([
+    prisma.sale.findMany({
+      where: effectiveUserId ? { soldById: effectiveUserId } : undefined,
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      include: {
+        soldBy: { select: { name: true } },
+        items: { include: { product: { select: { name: true, unit: true } } } },
+      },
+    }),
+    isOwner
+      ? prisma.user.findMany({
+          select: { id: true, name: true },
+          orderBy: { name: "asc" },
+        })
+      : Promise.resolve([]),
+  ]);
 
   const todayTotal = sales
     .filter((s) => isToday(s.createdAt))
     .reduce((sum, s) => sum + s.totalCents, 0);
 
+  const title = !isOwner
+    ? "Mi caja"
+    : effectiveUserId
+    ? `Caja de ${users.find((u) => u.id === effectiveUserId)?.name ?? ""}`
+    : "Historial de ventas";
+
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-serif text-2xl font-semibold text-stone-900">
-          Historial de ventas
-        </h1>
-        <p className="mt-1 text-sm text-stone-500">
-          Últimas {sales.length} ventas de la proveeduría · Caja de hoy:{" "}
-          <span className="font-semibold text-stone-700">
-            {formatMoney(todayTotal)}
-          </span>
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-2xl font-semibold text-stone-900">
+            {title}
+          </h1>
+          <p className="mt-1 text-sm text-stone-500">
+            Últimas {sales.length} ventas · Caja de hoy:{" "}
+            <span className="font-semibold text-stone-700">
+              {formatMoney(todayTotal)}
+            </span>
+          </p>
+        </div>
+
+        {isOwner && (
+          <form className="flex gap-2" action="/admin/proveeduria/ventas">
+            <select
+              name="cajero"
+              defaultValue={cajero ?? ""}
+              className="rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+            >
+              <option value="">Todos los vendedores</option>
+              {users.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100"
+            >
+              Ver
+            </button>
+          </form>
+        )}
       </div>
 
       {sales.length === 0 ? (

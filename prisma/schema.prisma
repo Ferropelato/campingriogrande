@@ -24,6 +24,7 @@ model User {
   email        String        @unique
   passwordHash String
   role         Role          @default(PROVEEDURIA)
+  active       Boolean       @default(true)
   createdAt    DateTime      @default(now())
   sales        Sale[]
   reservations Reservation[]
