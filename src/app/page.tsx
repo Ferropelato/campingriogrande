@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
+import { WeatherStrip } from "@/components/site/weather-strip";
+import { BookingWidget } from "@/components/site/booking/booking-widget";
 
 export default function HomePage() {
   return (
@@ -43,6 +45,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <WeatherStrip />
 
       <div className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-10 gap-y-4 px-5 py-5 text-center">
@@ -160,11 +164,7 @@ export default function HomePage() {
               Reservar por WhatsApp
             </a>
           </div>
-          <div className="flex min-h-[14rem] items-center justify-center rounded-2xl border border-white/15 bg-white/5 p-8 text-center text-sm text-emerald-100/70">
-            Mapa interactivo de ubicación
-            <br />
-            (se integra con el sitio real)
-          </div>
+          <BookingWidget />
         </div>
       </section>
 

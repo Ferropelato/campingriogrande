@@ -24,12 +24,22 @@ export function SiteHeader() {
             </a>
           ))}
         </nav>
-        <a
-          href="#contacto"
-          className="ml-auto rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
-        >
-          Reservar
-        </a>
+        <div className="ml-auto flex items-center gap-2">
+          <a
+            href="#contacto"
+            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+          >
+            Reservar
+          </a>
+          <Link
+            href="/login"
+            className="flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100"
+            title="Panel interno del camping"
+          >
+            <span aria-hidden>🔒</span>
+            <span className="hidden sm:inline">Panel interno</span>
+          </Link>
+        </div>
       </div>
     </header>
   );

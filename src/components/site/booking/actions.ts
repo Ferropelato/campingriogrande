@@ -1,0 +1,107 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import { parseDate, findOverlap } from "@/lib/availability";
+
+export type LodgingAvailability = {
+  id: string;
+  name: string;
+  type: string;
+  capacity: number;
+  available: boolean;
+};
+
+export async function checkAvailability(
+  checkInRaw: string,
+  checkOutRaw: string
+): Promise<{ error?: string; results?: LodgingAvailability[] }> {
+  const checkIn = parseDate(checkInRaw);
+  const checkOut = parseDate(checkOutRaw);
+
+  if (!checkIn || !checkOut) return { error: "Elegí las dos fechas." };
+  if (checkOut <= checkIn) {
+    return { error: "El check-out debe ser posterior al check-in." };
+  }
+
+  const lodgings = await prisma.lodging.findMany({
+    where: { active: true },
+    include: {
+      reservations: {
+        where: {
+          status: { not: "CANCELADA" },
+          checkIn: { lt: checkOut },
+          checkOut: { gt: checkIn },
+        },
+        select: { id: true },
+      },
+    },
+  });
+
+  const collator = new Intl.Collator("es-AR", { numeric: true });
+  const results = lodgings
+    .map((l) => ({
+      id: l.id,
+      name: l.name,
+      type: l.type,
+      capacity: l.capacity,
+      available: l.reservations.length === 0,
+    }))
+    .sort(
+      (a, b) => a.type.localeCompare(b.type) || collator.compare(a.name, b.name)
+    );
+
+  return { results };
+}
+
+export type BookingRequestState = { error?: string; ok?: boolean };
+
+export async function requestReservation(
+  _prev: BookingRequestState,
+  formData: FormData
+): Promise<BookingRequestState> {
+  const guestName = String(formData.get("guestName") ?? "").trim();
+  const contact = String(formData.get("contact") ?? "").trim();
+  const lodgingId = String(formData.get("lodgingId") ?? "");
+  const guests = Number(formData.get("guests") ?? 1);
+  const checkIn = parseDate(String(formData.get("checkIn") ?? ""));
+  const checkOut = parseDate(String(formData.get("checkOut") ?? ""));
+  const notes = String(formData.get("notes") ?? "").trim();
+
+  if (!guestName) return { error: "Contanos tu nombre." };
+  if (!contact) return { error: "Dejanos un WhatsApp o email de contacto." };
+  if (!lodgingId) return { error: "Elegí un alojamiento." };
+  if (!checkIn || !checkOut) return { error: "Las fechas no son válidas." };
+  if (checkOut <= checkIn) {
+    return { error: "El check-out debe ser posterior al check-in." };
+  }
+  if (!Number.isFinite(guests) || guests < 1) {
+    return { error: "La cantidad de huéspedes no es válida." };
+  }
+
+  const overlap = await findOverlap(lodgingId, checkIn, checkOut);
+  if (overlap) {
+    return {
+      error:
+        "Justo se acaba de ocupar ese alojamiento para esas fechas. Elegí otro o cambiá las fechas.",
+    };
+  }
+
+  await prisma.reservation.create({
+    data: {
+      guestName,
+      contact,
+      lodgingId,
+      guests: Math.round(guests),
+      checkIn,
+      checkOut,
+      notes: notes || null,
+      source: "WEB",
+      status: "PENDIENTE",
+    },
+  });
+
+  revalidatePath("/admin/reservas");
+  revalidatePath("/admin");
+  return { ok: true };
+}

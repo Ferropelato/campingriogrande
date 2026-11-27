@@ -91,6 +91,11 @@ enum ReservationStatus {
   CANCELADA
 }
 
+enum ReservationSource {
+  ADMIN
+  WEB
+}
+
 model Reservation {
   id           String             @id @default(cuid())
   guestName    String
@@ -99,13 +104,14 @@ model Reservation {
   checkIn      DateTime
   checkOut     DateTime
   status       ReservationStatus  @default(PENDIENTE)
+  source       ReservationSource  @default(ADMIN)
   depositCents Int                @default(0)
   totalCents   Int?
   notes        String?
   lodgingId    String
   lodging      Lodging            @relation(fields: [lodgingId], references: [id])
-  createdById  String
-  createdBy    User               @relation(fields: [createdById], references: [id])
+  createdById  String?
+  createdBy    User?              @relation(fields: [createdById], references: [id])
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 

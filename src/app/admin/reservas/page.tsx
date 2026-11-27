@@ -142,7 +142,14 @@ export default async function ReservasPage() {
               return (
                 <tr key={r.id}>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-stone-800">{r.guestName}</p>
+                    <p className="flex items-center gap-1.5 font-medium text-stone-800">
+                      {r.guestName}
+                      {r.source === "WEB" && (
+                        <span className="rounded-full bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-600">
+                          Web
+                        </span>
+                      )}
+                    </p>
                     {r.contact && (
                       <p className="text-xs text-stone-400">{r.contact}</p>
                     )}

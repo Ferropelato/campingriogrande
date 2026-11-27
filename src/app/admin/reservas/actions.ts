@@ -4,15 +4,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { parseDate, findOverlap } from "@/lib/availability";
 import type { $Enums } from "@prisma/client";
 
 export type ReservationFormState = { error?: string };
-
-function parseDate(raw: string): Date | null {
-  if (!raw) return null;
-  const date = new Date(`${raw}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
 
 function parseMoneyToCents(raw: string): number | null {
   const trimmed = raw.trim();
@@ -21,24 +16,6 @@ function parseMoneyToCents(raw: string): number | null {
   const value = Number(normalized);
   if (!Number.isFinite(value) || value < 0) return null;
   return Math.round(value * 100);
-}
-
-async function assertNoOverlap(
-  lodgingId: string,
-  checkIn: Date,
-  checkOut: Date,
-  excludeId?: string
-) {
-  const overlapping = await prisma.reservation.findFirst({
-    where: {
-      lodgingId,
-      status: { not: "CANCELADA" },
-      checkIn: { lt: checkOut },
-      checkOut: { gt: checkIn },
-      ...(excludeId ? { id: { not: excludeId } } : {}),
-    },
-  });
-  return overlapping;
 }
 
 export async function createReservation(
@@ -68,7 +45,7 @@ export async function createReservation(
     return { error: "La cantidad de huéspedes no es válida." };
   }
 
-  const overlap = await assertNoOverlap(lodgingId, checkIn, checkOut);
+  const overlap = await findOverlap(lodgingId, checkIn, checkOut);
   if (overlap) {
     return {
       error: `Ese alojamiento ya tiene una reserva que se superpone (${overlap.guestName}, del ${overlap.checkIn.toLocaleDateString(
