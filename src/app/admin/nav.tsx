@@ -9,12 +9,10 @@ const LINKS = [
   { href: "/admin/proveeduria/pos", label: "Punto de venta", roles: ["DUENO", "PROVEEDURIA"] },
   { href: "/admin/proveeduria/ventas", label: "Ventas", roles: ["DUENO", "PROVEEDURIA"] },
   { href: "/admin/proveeduria/productos", label: "Productos y stock", roles: ["DUENO"] },
+  { href: "/admin/reservas", label: "Reservas", roles: ["DUENO", "PROVEEDURIA"] },
 ];
 
-const SOON = [
-  { label: "Reservas" },
-  { label: "Finanzas" },
-];
+const SOON = [{ label: "Finanzas" }];
 
 export function AdminNav({ role }: { role: $Enums.Role }) {
   const pathname = usePathname();

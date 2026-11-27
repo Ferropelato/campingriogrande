@@ -12,15 +12,22 @@ export default async function AdminDashboard() {
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
 
-  const [todaySales, lowStock, activeProducts] = await Promise.all([
-    prisma.sale.findMany({ where: { createdAt: { gte: startOfDay } } }),
-    prisma.product.findMany({
-      where: { active: true, stock: { lte: LOW_STOCK_THRESHOLD } },
-      orderBy: { stock: "asc" },
-      take: 5,
-    }),
-    prisma.product.count({ where: { active: true } }),
-  ]);
+  const [todaySales, lowStock, activeProducts, upcomingReservations] =
+    await Promise.all([
+      prisma.sale.findMany({ where: { createdAt: { gte: startOfDay } } }),
+      prisma.product.findMany({
+        where: { active: true, stock: { lte: LOW_STOCK_THRESHOLD } },
+        orderBy: { stock: "asc" },
+        take: 5,
+      }),
+      prisma.product.count({ where: { active: true } }),
+      prisma.reservation.findMany({
+        where: { status: { not: "CANCELADA" }, checkOut: { gte: startOfDay } },
+        orderBy: { checkIn: "asc" },
+        include: { lodging: { select: { name: true } } },
+        take: 5,
+      }),
+    ]);
 
   const totalToday = todaySales.reduce((sum, s) => sum + s.totalCents, 0);
 
@@ -78,14 +85,35 @@ export default async function AdminDashboard() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-5">
-          <h2 className="font-semibold text-stone-800">
-            Reservas y finanzas
-          </h2>
-          <p className="mt-2 text-sm text-stone-500">
-            Estos módulos se suman en la Etapa 2 y 3 del proyecto, sobre esta
-            misma base de usuarios y datos.
-          </p>
+        <div className="rounded-2xl border border-stone-200 bg-white p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-semibold text-stone-800">Próximas reservas</h2>
+            <Link
+              href="/admin/reservas"
+              className="text-sm font-semibold text-emerald-700 hover:underline"
+            >
+              Ver todo
+            </Link>
+          </div>
+          {upcomingReservations.length === 0 ? (
+            <p className="text-sm text-stone-500">No hay reservas cargadas.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-stone-100">
+              {upcomingReservations.map((r) => (
+                <li
+                  key={r.id}
+                  className="flex items-center justify-between py-2 text-sm"
+                >
+                  <span className="text-stone-700">
+                    {r.guestName} · {r.lodging.name}
+                  </span>
+                  <span className="text-xs text-stone-400">
+                    {r.checkIn.toLocaleDateString("es-AR")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
 

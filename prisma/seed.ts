@@ -52,7 +52,35 @@ async function main() {
     });
   }
 
-  console.log("Seed completo: 2 usuarios y", products.length, "productos.");
+  const lodgings = [
+    ...Array.from({ length: 12 }, (_, i) => ({
+      name: `Parcela ${i + 1}`,
+      type: "PARCELA" as const,
+      capacity: 4,
+    })),
+    { name: "Cabaña 1", type: "CABANA" as const, capacity: 4 },
+    { name: "Cabaña 2", type: "CABANA" as const, capacity: 4 },
+    { name: "Cabaña 3", type: "CABANA" as const, capacity: 6 },
+    { name: "Dormi 1", type: "DORMI" as const, capacity: 2 },
+    { name: "Dormi 2", type: "DORMI" as const, capacity: 2 },
+  ];
+
+  for (const l of lodgings) {
+    await prisma.lodging.upsert({
+      where: { name: l.name },
+      update: {},
+      create: l,
+    });
+  }
+
+  console.log(
+    "Seed completo:",
+    "2 usuarios,",
+    products.length,
+    "productos y",
+    lodgings.length,
+    "alojamientos."
+  );
 }
 
 main()
