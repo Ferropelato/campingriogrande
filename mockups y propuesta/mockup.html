@@ -1,0 +1,357 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Camping Río Grande</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /*
+    Layout concept: a long scroll down the river — hero, then
+    bands alternating photo and stone-textured text, like following
+    the path from the parking lot down to the water.
+  */
+  :root{
+    --bg:#f7f4ec;
+    --surface:#ffffff;
+    --ink:#1f2a1c;
+    --ink-soft:#54604a;
+    --line:#ddd6c2;
+    --accent:#3a6b45;
+    --accent-dark:#244a30;
+    --accent-soft:#e3ecdd;
+    --wood:#a65d36;
+    --wood-soft:#f2e2d2;
+    --river:#2d6e82;
+    --river-soft:#dfedf1;
+    --font-display:'Fraunces',Georgia,serif;
+    --font-body:'Inter',system-ui,sans-serif;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141a12;
+      --surface:#1c2419;
+      --ink:#ecefe6;
+      --ink-soft:#a9b39c;
+      --line:#303a2a;
+      --accent:#86c293;
+      --accent-dark:#aad9b3;
+      --accent-soft:#223126;
+      --wood:#d79b76;
+      --wood-soft:#2f261d;
+      --river:#8ed2e3;
+      --river-soft:#1c3136;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141a12;--surface:#1c2419;--ink:#ecefe6;--ink-soft:#a9b39c;--line:#303a2a;
+    --accent:#86c293;--accent-dark:#aad9b3;--accent-soft:#223126;
+    --wood:#d79b76;--wood-soft:#2f261d;--river:#8ed2e3;--river-soft:#1c3136;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--font-body);
+    line-height:1.6;font-size:16px;
+  }
+  .side-pad{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+  .wrap{max-width:1080px;margin:0 auto}
+  img{max-width:100%;display:block}
+  h1,h2,h3{font-family:var(--font-display);margin:0}
+
+  /* ---- top banner (mockup label) ---- */
+  .label-banner{
+    background:var(--accent-dark);color:#fff;text-align:center;font-size:.78rem;
+    font-weight:600;letter-spacing:.03em;padding:.5rem 1rem;
+    padding-top:calc(.5rem + env(safe-area-inset-top,0px));
+  }
+
+  /* ---- nav ---- */
+  nav.topnav{
+    position:sticky;top:0;z-index:20;background:rgba(247,244,236,.92);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) nav.topnav{background:rgba(20,26,18,.88)} }
+  :root[data-theme="dark"] nav.topnav{background:rgba(20,26,18,.88)}
+  .nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:.9rem 0}
+  .brand{font-family:var(--font-display);font-weight:700;font-size:1.15rem;color:var(--accent-dark)}
+  .nav-links{display:flex;gap:1.5rem;font-size:.92rem;font-weight:500;color:var(--ink-soft)}
+  .nav-links a{color:inherit;text-decoration:none}
+  .nav-cta{
+    background:var(--accent);color:#fff;border:none;border-radius:8px;
+    padding:.55rem 1.1rem;font-weight:600;font-size:.88rem;font-family:inherit;cursor:pointer;
+  }
+  @media (max-width:640px){ .nav-links{display:none} }
+
+  /* ---- hero ---- */
+  .hero{
+    position:relative;min-height:min(640px,86vh);display:flex;align-items:flex-end;
+    margin-top:calc(-1 * env(safe-area-inset-top,0px));
+  }
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(10,20,10,.15) 0%, rgba(8,16,8,.75) 100%);
+  }
+  .hero-inner{position:relative;z-index:1;color:#fdfbf4;padding:3rem 0 3.5rem;width:100%}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;color:#d7e9d2;margin-bottom:.9rem;
+  }
+  .hero h1{font-size:clamp(2.3rem,6vw,3.6rem);line-height:1.04;text-wrap:balance;font-weight:600}
+  .hero p{max-width:34rem;color:#e9ecE2;margin-top:1rem;font-size:1.08rem}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:.85rem;margin-top:1.75rem}
+  .btn{
+    font-family:inherit;font-weight:700;font-size:.95rem;border-radius:9px;
+    padding:.8rem 1.4rem;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;
+    border:1px solid transparent;cursor:pointer;
+  }
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.55)}
+
+  .stat-strip{
+    background:var(--surface);border-bottom:1px solid var(--line);
+  }
+  .stat-row{display:flex;flex-wrap:wrap;gap:1.5rem 2.5rem;padding:1.4rem 0;justify-content:center;text-align:center}
+  .stat{min-width:6rem}
+  .stat b{display:block;font-family:var(--font-display);font-size:1.4rem;color:var(--accent-dark)}
+  .stat span{font-size:.78rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+
+  section{padding:4rem 0}
+  .section-head{max-width:38rem;margin:0 auto 2.5rem;text-align:center}
+  .eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  .section-head h2{font-size:clamp(1.7rem,4vw,2.3rem);margin-top:.4rem;text-wrap:balance}
+  .section-head p{color:var(--ink-soft);margin-top:.75rem}
+
+  /* intro / about */
+  .about-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:center}
+  @media (max-width:800px){ .about-grid{grid-template-columns:1fr} }
+  .about-grid img{border-radius:16px;aspect-ratio:4/3;object-fit:cover}
+  .about-text .eyebrow{display:block;margin-bottom:.5rem}
+  .about-text h2{font-size:clamp(1.6rem,4vw,2.1rem);margin-bottom:1rem;text-wrap:balance}
+  .about-text p{color:var(--ink-soft)}
+
+  /* lodging cards */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+  @media (max-width:860px){ .cards{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .cards{grid-template-columns:1fr} }
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  .card img{aspect-ratio:4/3;object-fit:cover}
+  .card .body{padding:1.25rem}
+  .card h3{font-size:1.1rem;margin-bottom:.5rem}
+  .card p{color:var(--ink-soft);font-size:.92rem;margin:0}
+  .tag{
+    display:inline-block;margin-top:.8rem;font-size:.72rem;font-weight:700;
+    padding:.25rem .6rem;border-radius:99px;background:var(--wood-soft);color:var(--wood);
+  }
+  .tag.river{background:var(--river-soft);color:var(--river)}
+
+  /* services */
+  .services-band{background:var(--accent-soft)}
+  .service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+  @media (max-width:860px){ .service-grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:480px){ .service-grid{grid-template-columns:1fr} }
+  .service{background:var(--surface);border-radius:14px;padding:1.4rem;border:1px solid var(--line)}
+  .service .ico{
+    width:2.6rem;height:2.6rem;border-radius:9px;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;margin-bottom:.9rem;font-size:1.2rem;
+  }
+  .service h3{font-size:1rem;margin-bottom:.4rem}
+  .service p{color:var(--ink-soft);font-size:.88rem;margin:0}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:9rem;gap:.6rem}
+  .gallery img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+  .gallery .big{grid-column:span 2;grid-row:span 2}
+  @media (max-width:700px){
+    .gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:7rem}
+    .gallery .big{grid-column:span 2;grid-row:span 2}
+  }
+
+  /* access note */
+  .note-band{
+    background:var(--wood-soft);border-radius:18px;padding:2rem;display:flex;gap:1.5rem;align-items:flex-start;
+  }
+  @media (max-width:600px){ .note-band{flex-direction:column} }
+  .note-ico{
+    flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--wood);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--font-display);
+  }
+  .note-band h3{font-size:1.15rem;margin-bottom:.5rem;color:var(--ink)}
+  .note-band p{color:var(--ink-soft);margin:0}
+
+  /* contact / footer */
+  .contact-band{background:var(--accent-dark);color:#fdfbf4}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}
+  @media (max-width:760px){ .contact-grid{grid-template-columns:1fr} }
+  .contact-band h2{color:#fdfbf4;font-size:clamp(1.6rem,4vw,2.1rem);margin-bottom:.75rem;text-wrap:balance}
+  .contact-band p{color:#d7e9d2}
+  .contact-list{list-style:none;margin:1.5rem 0 0;padding:0;display:flex;flex-direction:column;gap:.9rem}
+  .contact-list li{display:flex;gap:.75rem;align-items:flex-start;color:#eef3ea}
+  .contact-list b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#a9d3ae}
+  .map-box{
+    border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.2);min-height:16rem;
+    background:linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+    display:flex;align-items:center;justify-content:center;color:#cfe3cf;font-size:.9rem;text-align:center;padding:2rem;
+  }
+  footer{
+    background:#15231a;color:#9fb49b;font-size:.85rem;text-align:center;padding:1.75rem 0;
+    padding-bottom:calc(1.75rem + env(safe-area-inset-bottom,0px));
+  }
+  footer strong{color:#e3ecdd}
+</style>
+
+<div class="label-banner side-pad">Mockup de ejemplo — propuesta de diseño, no es el sitio final</div>
+
+<nav class="topnav">
+  <div class="nav-inner side-pad">
+    <div class="brand">Río Grande</div>
+    <div class="nav-links">
+      <a href="#alojamiento">Alojamiento</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#galeria">Galería</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+    <button class="nav-cta">Reservar</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <img src="photos/camping-2.avif" alt="Río Grande, aguas transparentes entre las sierras">
+  <div class="hero-inner side-pad">
+    <div class="wrap">
+      <span class="hero-eyebrow">Villa Yacanto · Calamuchita · Córdoba</span>
+      <h1>Camping Río Grande</h1>
+      <p>Parcelas de acampe, cabañas y el río más transparente de Calamuchita. Desconexión real, a los pies de la sierra.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#contacto">Reservar ahora</a>
+        <a class="btn btn-ghost" href="#alojamiento">Ver alojamientos</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="stat-strip">
+  <div class="stat-row side-pad">
+    <div class="stat"><b>9.4 / 10</b><span>357 reseñas</span></div>
+    <div class="stat"><b>Río natural</b><span>Ollas y saltos</span></div>
+    <div class="stat"><b>Wifi Starlink</b><span>En el quincho</span></div>
+    <div class="stat"><b>Agua caliente</b><span>En duchas</span></div>
+  </div>
+</div>
+
+<section class="side-pad">
+  <div class="wrap about-grid">
+    <img src="photos/camping.avif" alt="Espacio del quincho de Camping Río Grande">
+    <div class="about-text">
+      <span class="eyebrow">El lugar</span>
+      <h2>Inmersión real en la sierra de Calamuchita</h2>
+      <p>Ubicado en la zona rural de Villa Yacanto, Río Grande es un destino pensado para la desconexión y el contacto directo con un paisaje serrano agreste y preservado. El río que le da nombre al camping es el protagonista: aguas transparentes y ollas profundas ideales para nadar y saltar desde las rocas, rodeadas de vegetación que da sombra y calma a cada parcela.</p>
+    </div>
+  </div>
+</section>
+
+<section class="side-pad" id="alojamiento">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Alojamiento</span>
+      <h2>Elegí tu forma de quedarte</h2>
+      <p>Desde la carpa propia hasta una cabaña con techo — siempre dentro de un marco rústico y natural.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <img src="photos/camping-1.avif" alt="Zona de parcelas para acampar">
+        <div class="body">
+          <h3>Zona de acampe</h3>
+          <p>Parcelas con sombra, asadores con parrilla propia y baños nuevos a pocos pasos.</p>
+          <span class="tag">Se permiten perros pequeños</span>
+        </div>
+      </div>
+      <div class="card">
+        <img src="photos/camping-3.avif" alt="Cabañas y dormis del camping">
+        <div class="body">
+          <h3>Cabañas y dormis</h3>
+          <p>Más resguardo que una carpa, pensadas para quienes buscan algo de estructura sin perder el espíritu del lugar.</p>
+          <span class="tag river">Desconexión total</span>
+        </div>
+      </div>
+      <div class="card">
+        <img src="photos/camping-4.avif" alt="Quincho y espacio social techado">
+        <div class="body">
+          <h3>El quincho</h3>
+          <p>El corazón social del camping: parrilla común, mesas techadas, luz, enchufes y wifi vía Starlink.</p>
+          <span class="tag">Punto de conectividad</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services-band side-pad" id="servicios">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Servicios</span>
+      <h2>Lo rústico, con lo esencial cubierto</h2>
+    </div>
+    <div class="service-grid">
+      <div class="service"><div class="ico">💧</div><h3>Duchas con agua caliente</h3><p>Vestidores separados, instalaciones nuevas y muy bien mantenidas.</p></div>
+      <div class="service"><div class="ico">🛒</div><h3>Proveeduría</h3><p>Productos básicos y bebidas. Traé tus frescos: carne, fruta y verdura por tu cuenta.</p></div>
+      <div class="service"><div class="ico">🍲</div><h3>Restaurante</h3><p>Comida casera para los días en que preferís no cocinar.</p></div>
+      <div class="service"><div class="ico">📶</div><h3>Wifi Starlink</h3><p>Conexión en el quincho — en el resto del predio, desconexión total de señal.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="side-pad" id="galeria">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Galería</span>
+      <h2>El río, las sierras y el camping</h2>
+    </div>
+    <div class="gallery">
+      <img class="big" src="photos/camping-2.avif" alt="Vista del río Grande">
+      <img src="photos/camping.avif" alt="Quincho">
+      <img src="photos/camping-1.avif" alt="Parcelas de acampe">
+      <img src="photos/camping-3.avif" alt="Cabañas">
+      <img src="photos/camping-4.avif" alt="Espacio social">
+    </div>
+  </div>
+</section>
+
+<section class="side-pad">
+  <div class="wrap">
+    <div class="note-band">
+      <div class="note-ico">!</div>
+      <div>
+        <h3>Antes de venir: acceso de ripio</h3>
+        <p>El camino desde Villa Yacanto es de ripio, con pendientes pronunciadas. Es transitable para un vehículo convencional con precaución, pero no es recomendable llegar a dedo o sin un vehículo adecuado. Es parte de lo que mantiene al lugar tranquilo y aislado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact-band side-pad" id="contacto">
+  <div class="wrap contact-grid">
+    <div>
+      <span class="eyebrow" style="color:#a9d3ae">Reservá tu estadía</span>
+      <h2>Te esperamos en Río Grande</h2>
+      <p>Contanos tus fechas y te confirmamos disponibilidad de parcela o cabaña.</p>
+      <ul class="contact-list">
+        <li><div>📍<b>Ubicación</b>Villa Yacanto, Calamuchita, Córdoba</div></li>
+        <li><div>📞<b>Contacto</b>WhatsApp — a confirmar con el camping</div></li>
+        <li><div>🚗<b>Acceso</b>Camino de ripio desde Villa Yacanto</div></li>
+      </ul>
+      <div class="hero-cta" style="margin-top:1.75rem">
+        <a class="btn btn-primary" href="#">Reservar por WhatsApp</a>
+      </div>
+    </div>
+    <div class="map-box">Mapa interactivo de ubicación<br>(se integra con el sitio real)</div>
+  </div>
+</section>
+
+<footer class="side-pad">
+  <strong>Camping Río Grande</strong> · Villa Yacanto, Calamuchita, Córdoba — mockup de ejemplo
+</footer>

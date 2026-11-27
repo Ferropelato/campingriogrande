@@ -1,0 +1,65 @@
+import "dotenv/config";
+import bcrypt from "bcryptjs";
+import { PrismaClient } from "../src/generated/prisma/client";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const passwordHash = await bcrypt.hash("camping123", 10);
+
+  await prisma.user.upsert({
+    where: { email: "dueno@campingriogrande.com" },
+    update: {},
+    create: {
+      name: "Dueño del camping",
+      email: "dueno@campingriogrande.com",
+      passwordHash,
+      role: "DUENO",
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: "proveeduria@campingriogrande.com" },
+    update: {},
+    create: {
+      name: "Encargado de proveeduría",
+      email: "proveeduria@campingriogrande.com",
+      passwordHash,
+      role: "PROVEEDURIA",
+    },
+  });
+
+  const products = [
+    { name: "Agua mineral 1,5L", barcode: "7791234000011", unit: "unidad", priceCents: 180000, stock: 64 },
+    { name: "Gaseosa cola 1,5L", barcode: "7791234000028", unit: "unidad", priceCents: 260000, stock: 38 },
+    { name: "Cerveza lata 473ml", barcode: "7791234000035", unit: "unidad", priceCents: 220000, stock: 7 },
+    { name: "Carbón 3kg", barcode: "7791234000042", unit: "bolsa", priceCents: 420000, stock: 22 },
+    { name: "Leña — atado", barcode: "7791234000059", unit: "atado", priceCents: 350000, stock: 3 },
+    { name: "Hielo 2kg", barcode: "7791234000066", unit: "bolsa", priceCents: 190000, stock: 0 },
+    { name: "Repelente aerosol", barcode: "7791234000073", unit: "unidad", priceCents: 540000, stock: 14 },
+    { name: "Protector solar FPS50", barcode: "7791234000080", unit: "unidad", priceCents: 780000, stock: 9 },
+    { name: "Papas fritas 150g", barcode: "7791234000097", unit: "unidad", priceCents: 210000, stock: 40 },
+    { name: "Pan casero", barcode: "7791234000103", unit: "unidad", priceCents: 280000, stock: 16 },
+    { name: "Café en sobre", barcode: "7791234000110", unit: "unidad", priceCents: 150000, stock: 50 },
+    { name: "Hielo en bolsa 5kg", barcode: "7791234000127", unit: "bolsa", priceCents: 390000, stock: 5 },
+  ];
+
+  for (const p of products) {
+    await prisma.product.upsert({
+      where: { barcode: p.barcode },
+      update: {},
+      create: p,
+    });
+  }
+
+  console.log("Seed completo: 2 usuarios y", products.length, "productos.");
+}
+
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camping Río Grande · Mockup sitio + panel interno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c2420; --muted:#5c6a60; --line:#e2dcc9; --bg:#f5f1e6; --surface:#ffffff;
+  --teal:#0e6e63; --teal-d:#0a4f47; --clay:#c1572d; --clay-d:#9c4322; --sand:#e8b84b;
+  --sky:#2f7aa3; --green:#167a4f; --green-bg:#dff1e6; --amber:#a15b06; --amber-bg:#fdecd1;
+  --red:#c1402a; --red-bg:#fbe1dc; --gray-bg:#ece8dc;
+  --radius:14px; color-scheme:light;
+  --display:'Fraunces',Georgia,serif;
+  --body:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+img,svg{max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:20px}
+[hidden]{display:none!important}
+
+/* demo bar */
+.demo{background:var(--ink);color:#fff;font-size:13px;position:sticky;top:0;z-index:50}
+.demo .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding-block:9px}
+.demo-note{opacity:.75}
+.seg{display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:#fff;padding:6px 15px;border-radius:999px;font-weight:600;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--sand);color:var(--ink)}
+
+/* ===== SITE ===== */
+header.site{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:40px;z-index:20}
+.head{display:flex;align-items:center;gap:18px;padding-block:14px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:700;font-size:23px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.logo i{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--teal);color:#fff;font-style:normal;font-size:18px}
+.navlinks{display:flex;gap:26px;font-weight:600;font-size:14.5px;color:var(--muted);margin-left:16px}
+.navlinks a{color:inherit;text-decoration:none}
+.navlinks a:hover{color:var(--ink)}
+.head-actions{margin-left:auto}
+.btn{border:0;border-radius:10px;padding:11px 20px;font-weight:700;background:var(--teal);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--teal-d)}
+.btn.clay{background:var(--clay)}.btn.clay:hover{background:var(--clay-d)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{background:var(--gray-bg)}
+.btn.sm{padding:8px 14px;font-size:13.5px;border-radius:8px}
+@media (max-width:760px){.navlinks{display:none}}
+
+.hero{position:relative;height:min(560px,78vh);display:flex;align-items:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,14,.1),rgba(8,14,10,.8))}
+.hero-in{position:relative;z-index:1;color:#fbf8ef;padding:48px 0 56px;width:100%}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sand);margin-bottom:12px}
+.hero h1{font-family:var(--display);font-size:clamp(34px,6vw,56px);line-height:1.02;margin:0;text-wrap:balance}
+.hero p{max-width:34ch;margin:16px 0 0;font-size:17px;color:#eef0e6}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+
+.stats{background:var(--surface);border-bottom:1px solid var(--line)}
+.stats .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;padding-block:20px;justify-content:center;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:21px;color:var(--teal-d)}
+.stat span{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+
+section.block{padding-block:56px}
+.block-head{max-width:560px;margin:0 auto 32px;text-align:center}
+.block-head .eyebrow{color:var(--teal)}
+.block-head h2{font-family:var(--display);font-size:clamp(26px,4vw,34px);margin:6px 0 0;text-wrap:balance}
+.block-head p{color:var(--muted);margin-top:10px}
+
+.about{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center}
+@media (max-width:820px){.about{grid-template-columns:1fr}}
+.about img{border-radius:18px;aspect-ratio:4/3;object-fit:cover}
+.about .eyebrow{color:var(--teal);display:block;margin-bottom:8px}
+.about h2{font-family:var(--display);font-size:clamp(23px,4vw,30px);margin:0 0 14px;text-wrap:balance}
+.about p{color:var(--muted)}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:860px){.cards{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card img{aspect-ratio:4/3;object-fit:cover}
+.card .cb{padding:18px}
+.card h3{margin:0 0 8px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.tag{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--amber-bg);color:var(--amber)}
+.tag.sky{background:#dceef5;color:var(--sky)}
+
+.services{background:var(--surface)}
+.service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:860px){.service-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.service-grid{grid-template-columns:1fr}}
+.service{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg)}
+.service .ico{width:40px;height:40px;border-radius:9px;background:var(--teal);color:#fff;display:grid;place-items:center;margin-bottom:12px;font-size:19px}
+.service h3{margin:0 0 6px;font-size:15px}
+.service p{margin:0;color:var(--muted);font-size:13.5px}
+
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:9.5rem;gap:8px}
+.gallery img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.gallery .big{grid-column:span 2;grid-row:span 2}
+@media (max-width:700px){.gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:7rem}}
+
+.cta-band{background:var(--teal-d);color:#fbf8ef}
+.cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media (max-width:760px){.cta-grid{grid-template-columns:1fr}}
+.cta-band h2{color:#fbf8ef;font-family:var(--display);font-size:clamp(26px,4vw,32px);margin:0 0 12px;text-wrap:balance}
+.cta-band p{color:#cfe3dd}
+.clist{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.clist li b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--sand)}
+.map-box{border-radius:16px;min-height:14rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;color:#cfe3dd;font-size:14px;text-align:center;padding:24px}
+
+footer.site-foot{background:#0f1512;color:#9fae9f;text-align:center;padding:20px;font-size:13.5px}
+footer.site-foot strong{color:#e3ecdd}
+
+/* ===== ADMIN ===== */
+.admin{padding-block:30px 70px}
+.admin h1{font-family:var(--display);font-size:30px;margin:0 0 4px}
+.hint{font-size:14px;color:var(--muted);margin:0 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.kpis div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px}
+.kpis b{display:block;font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--muted)}
+
+.tabs{display:flex;gap:6px;margin:0 0 20px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.panel-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+@media (max-width:900px){.panel-grid{grid-template-columns:1fr}}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.box h3{margin:0 0 4px;font-size:16px}
+.box .sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+
+/* scanner / pos */
+.scan-row{display:flex;gap:10px;margin-bottom:14px}
+.scan-row input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;background:var(--bg)}
+.scan-row input:focus{background:#fff}
+.sample-codes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.sample-codes button{font-size:12px;border:1px dashed var(--line);background:var(--bg);border-radius:8px;padding:5px 9px;color:var(--muted)}
+.sample-codes button:hover{border-color:var(--teal);color:var(--teal)}
+.pos-lines{display:flex;flex-direction:column;gap:0;max-height:19rem;overflow:auto;margin-bottom:8px}
+.pos-line{display:grid;grid-template-columns:40px 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.pos-line .mini{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;font-size:18px;background:var(--gray-bg)}
+.pos-line b{display:block;font-size:13.5px;line-height:1.25}
+.pos-line small{color:var(--muted);font-size:12px}
+.pos-line .sum{font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px}
+.pos-foot{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.pos-row{display:flex;justify-content:space-between;font-weight:700;font-size:19px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.pay-opts{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pay-opts button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600}
+.pay-opts button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.empty-pos{padding:28px;text-align:center;color:var(--muted);font-size:13.5px}
+
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:11px 13px;background:var(--bg);white-space:nowrap}
+td{padding:10px 13px;border-top:1px solid var(--line);vertical-align:middle}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.chip.ok{background:var(--green-bg);color:var(--green)}
+.chip.low{background:var(--amber-bg);color:var(--amber)}
+.chip.out{background:var(--red-bg);color:var(--red)}
+.chip.sky{background:#dceef5;color:var(--sky)}
+
+/* reservas */
+.occ-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:16px}
+.occ-grid span{aspect-ratio:1;border-radius:5px;background:var(--green-bg)}
+.occ-grid span.busy{background:var(--clay)}
+.occ-grid span.hold{background:var(--sand)}
+.occ-legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-bottom:18px;flex-wrap:wrap}
+.occ-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* finanzas */
+.bars{display:flex;align-items:flex-end;gap:10px;height:10rem;margin:10px 0 6px}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%}
+.bars .fill{width:100%;border-radius:6px 6px 2px 2px;background:var(--teal)}
+.bars .lab{font-size:11px;color:var(--muted)}
+.fin-rows{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.fin-row{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.fin-row b{font-variant-numeric:tabular-nums}
+.fin-total{font-size:18px;font-weight:800;padding-top:12px;border-top:2px solid var(--ink)}
+
+/* ticket modal */
+.overlay{position:fixed;inset:0;background:rgba(20,33,25,.5);z-index:60;opacity:0;visibility:hidden;transition:.2s}
+.overlay.on{opacity:1;visibility:visible}
+.modal{position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:.2s}
+.modal.on{opacity:1;visibility:visible}
+.sheet{background:#fff;border-radius:16px;width:min(380px,100%);padding:0;overflow:hidden}
+.ticket{font-family:'Courier New',monospace;font-size:12.5px;padding:22px 20px;color:#111;background:#fff;line-height:1.55}
+.ticket .tt-head{text-align:center;margin-bottom:10px}
+.ticket .tt-head b{font-size:15px}
+.ticket hr{border:none;border-top:1px dashed #999;margin:9px 0}
+.ticket .tt-row{display:flex;justify-content:space-between}
+.ticket .tt-foot{padding:14px 20px;background:var(--bg);display:flex;gap:10px;justify-content:flex-end}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;z-index:70;opacity:0;pointer-events:none;transition:.25s;max-width:min(92vw,520px);font-size:14px;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bottle" viewBox="0 0 64 64"><rect x="24" y="4" width="16" height="10" fill="currentColor"/><path d="M22 14h20l4 10v32a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V24z" fill="currentColor"/><rect x="20" y="28" width="24" height="4" fill="#fff" opacity=".5"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 64 64"><path d="M32 4c4 10-8 12-8 22a8 8 0 0 0 16 0c0-4-2-6-2-6s6 4 6 14a14 14 0 0 1-28 0C16 18 28 16 32 4z" fill="currentColor"/></symbol>
+    <symbol id="i-ice" viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="6" fill="currentColor" opacity=".9"/><path d="M20 20l24 24M44 20L20 44" stroke="#fff" stroke-width="3" opacity=".6"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 64 64"><path d="M16 22h32l-3 34a5 5 0 0 1-5 4H24a5 5 0 0 1-5-4z" fill="currentColor"/><path d="M22 22a10 10 0 0 1 20 0" stroke="currentColor" stroke-width="5" fill="none"/></symbol>
+    <symbol id="i-spray" viewBox="0 0 64 64"><rect x="24" y="20" width="16" height="38" rx="4" fill="currentColor"/><rect x="28" y="8" width="8" height="12" fill="currentColor"/><rect x="18" y="6" width="10" height="6" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="currentColor"/><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6M51 13l-6 6M19 45l-6 6"/></g></symbol>
+    <symbol id="i-chip" viewBox="0 0 64 64"><rect x="8" y="16" width="48" height="32" rx="6" fill="currentColor"/><path d="M8 28h48" stroke="#fff" stroke-width="3"/></symbol>
+    <symbol id="i-bread" viewBox="0 0 64 64"><path d="M8 34c0-14 11-24 24-24s24 10 24 24-6 22-24 22S8 48 8 34z" fill="currentColor"/><path d="M20 30q6-8 12 0M32 30q6-8 12 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 64 64"><path d="M12 24h32v18a12 12 0 0 1-12 12H24a12 12 0 0 1-12-12z" fill="currentColor"/><path d="M44 28h4a8 8 0 0 1 0 16h-4" stroke="currentColor" stroke-width="5" fill="none"/></symbol>
+    <symbol id="i-wood" viewBox="0 0 64 64"><rect x="6" y="20" width="52" height="10" rx="5" fill="currentColor"/><rect x="6" y="34" width="52" height="10" rx="5" fill="currentColor" opacity=".75"/><circle cx="16" cy="25" r="2.4" fill="#fff" opacity=".6"/><circle cx="44" cy="39" r="2.4" fill="#fff" opacity=".6"/></symbol>
+  </defs>
+</svg>
+
+<div class="demo">
+  <div class="wrap">
+    <div class="seg" role="group" aria-label="Vista del mockup">
+      <button id="v-site" aria-pressed="true">Sitio web (lo que ve el visitante)</button>
+      <button id="v-admin" aria-pressed="false">Panel interno (dueño)</button>
+    </div>
+    <div class="demo-note">Mockup de ejemplo · fotos reales, datos y precios ficticios</div>
+  </div>
+</div>
+
+<!-- ======= SITE ======= -->
+<div id="site">
+  <header class="site">
+    <div class="wrap head">
+      <a class="logo" href="#"><i>🏕</i>Río Grande</a>
+      <nav class="navlinks">
+        <a href="#alojamiento">Alojamiento</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#galeria">Galería</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <div class="head-actions"><a class="btn" href="#contacto">Reservar</a></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <img src="photos/camping-2.avif" alt="Río Grande, aguas transparentes entre las sierras">
+    <div class="hero-in wrap">
+      <span class="eyebrow">Villa Yacanto · Calamuchita · Córdoba</span>
+      <h1>Camping Río Grande</h1>
+      <p>Parcelas de acampe, cabañas y el río más transparente de Calamuchita. Desconexión real, a los pies de la sierra.</p>
+      <div class="hero-cta">
+        <a class="btn clay" href="#contacto">Reservar ahora</a>
+        <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.55)" href="#alojamiento">Ver alojamientos</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats"><div class="wrap">
+    <div class="stat"><b>9.4 / 10</b><span>357 reseñas</span></div>
+    <div class="stat"><b>Río natural</b><span>Ollas y saltos</span></div>
+    <div class="stat"><b>Wifi Starlink</b><span>En el quincho</span></div>
+    <div class="stat"><b>Agua caliente</b><span>En duchas</span></div>
+  </div></div>
+
+  <section class="block wrap">
+    <div class="about">
+      <img src="photos/camping.avif" alt="Espacio del quincho">
+      <div>
+        <span class="eyebrow">El lugar</span>
+        <h2>Inmersión real en la sierra de Calamuchita</h2>
+        <p>Ubicado en la zona rural de Villa Yacanto, Río Grande es un destino pensado para la desconexión y el contacto directo con un paisaje serrano agreste y preservado. El río que le da nombre al camping es el protagonista: aguas transparentes y ollas profundas ideales para nadar y saltar desde las rocas.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="alojamiento">
+    <div class="block-head"><span class="eyebrow">Alojamiento</span><h2>Elegí tu forma de quedarte</h2><p>Desde la carpa propia hasta una cabaña con techo.</p></div>
+    <div class="cards">
+      <div class="card"><img src="photos/camping-1.avif" alt="Parcelas"><div class="cb"><h3>Zona de acampe</h3><p>Parcelas con sombra, asadores con parrilla propia y baños nuevos a pocos pasos.</p><span class="tag">Se permiten perros pequeños</span></div></div>
+      <div class="card"><img src="photos/camping-3.avif" alt="Cabañas"><div class="cb"><h3>Cabañas y dormis</h3><p>Más resguardo que una carpa, para quienes buscan algo de estructura sin perder el espíritu del lugar.</p><span class="tag sky">Desconexión total</span></div></div>
+      <div class="card"><img src="photos/camping-4.avif" alt="Quincho"><div class="cb"><h3>El quincho</h3><p>El corazón social del camping: parrilla común, mesas techadas, luz, enchufes y wifi vía Starlink.</p><span class="tag">Punto de conectividad</span></div></div>
+    </div>
+  </section>
+
+  <section class="block services" id="servicios">
+    <div class="wrap">
+      <div class="block-head"><span class="eyebrow">Servicios</span><h2>Lo rústico, con lo esencial cubierto</h2></div>
+      <div class="service-grid">
+        <div class="service"><div class="ico">💧</div><h3>Duchas con agua caliente</h3><p>Vestidores separados, instalaciones nuevas.</p></div>
+        <div class="service"><div class="ico">🛒</div><h3>Proveeduría</h3><p>Productos básicos y bebidas. Traé tus frescos.</p></div>
+        <div class="service"><div class="ico">🍲</div><h3>Restaurante</h3><p>Comida casera para los días en que preferís no cocinar.</p></div>
+        <div class="service"><div class="ico">📶</div><h3>Wifi Starlink</h3><p>Conexión en el quincho; en el resto, desconexión total.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="galeria">
+    <div class="block-head"><span class="eyebrow">Galería</span><h2>El río, las sierras y el camping</h2></div>
+    <div class="gallery">
+      <img class="big" src="photos/camping-2.avif" alt="Río"><img src="photos/camping.avif" alt="Quincho">
+      <img src="photos/camping-1.avif" alt="Parcelas"><img src="photos/camping-3.avif" alt="Cabañas"><img src="photos/camping-4.avif" alt="Espacio social">
+    </div>
+  </section>
+
+  <section class="cta-band" id="contacto">
+    <div class="wrap block cta-grid">
+      <div>
+        <span class="eyebrow" style="color:var(--sand)">Reservá tu estadía</span>
+        <h2>Te esperamos en Río Grande</h2>
+        <p>Contanos tus fechas y te confirmamos disponibilidad de parcela o cabaña.</p>
+        <ul class="clist">
+          <li><b>Ubicación</b>Villa Yacanto, Calamuchita, Córdoba</li>
+          <li><b>Contacto</b>WhatsApp — a confirmar con el camping</li>
+          <li><b>Acceso</b>Camino de ripio desde Villa Yacanto</li>
+        </ul>
+        <div class="hero-cta"><a class="btn clay" href="#">Reservar por WhatsApp</a></div>
+      </div>
+      <div class="map-box">Mapa interactivo de ubicación<br>(se integra con el sitio real)</div>
+    </div>
+  </section>
+  <footer class="site-foot"><strong>Camping Río Grande</strong> · Villa Yacanto, Calamuchita, Córdoba — mockup de ejemplo</footer>
+</div>
+
+<!-- ======= ADMIN ======= -->
+<div id="admin" hidden>
+  <div class="wrap admin">
+    <h1>Panel interno</h1>
+    <p class="hint">Todo lo que pasa en el camping se registra acá: ventas de proveeduría, reservas y caja — en un solo lugar.</p>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="pos">Proveeduría</button>
+      <button role="tab" aria-selected="false" data-tab="reservas">Reservas</button>
+      <button role="tab" aria-selected="false" data-tab="finanzas">Finanzas</button>
+    </div>
+
+    <!-- PROVEEDURÍA -->
+    <section id="tab-pos">
+      <div class="panel-grid">
+        <div class="box">
+          <h3>Punto de venta</h3>
+          <p class="sub">Escaneá un producto con la pistola lectora — el cursor ya está esperando en el campo.</p>
+          <div class="scan-row">
+            <input id="scan-input" placeholder="Escaneá o escribí un código de barras…" autocomplete="off">
+            <button class="btn sm" id="scan-go">Agregar</button>
+          </div>
+          <div class="sample-codes" id="sample-codes"></div>
+          <div class="pos-lines" id="pos-lines"></div>
+          <div class="pos-foot">
+            <div class="pos-row"><span>Total</span><span id="pos-total">$0</span></div>
+            <div class="pay-opts" role="group" aria-label="Medio de pago">
+              <button aria-pressed="true" data-pay="Efectivo">Efectivo</button>
+              <button aria-pressed="false" data-pay="Tarjeta/QR">Tarjeta / QR</button>
+              <button aria-pressed="false" data-pay="A la habitación">A la parcela/cabaña</button>
+            </div>
+            <button class="btn" style="width:100%;justify-content:center" id="pos-charge">Cobrar e imprimir ticket</button>
+          </div>
+        </div>
+        <div class="box">
+          <h3>Stock de proveeduría</h3>
+          <p class="sub">Se actualiza solo con cada venta. Cuando llega mercadería, se edita la cantidad acá.</p>
+          <div class="tablebox"><table>
+            <thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th></tr></thead>
+            <tbody id="stock-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESERVAS -->
+    <section id="tab-reservas" hidden>
+      <div class="panel-grid">
+        <div class="box">
+          <h3>Próximas reservas</h3>
+          <p class="sub">Huéspedes confirmados o pendientes de seña.</p>
+          <div class="tablebox"><table>
+            <thead><tr><th>Huésped</th><th>Alojamiento</th><th>Check-in</th><th>Check-out</th><th>Estado</th></tr></thead>
+            <tbody id="reservas-body"></tbody>
+          </table></div>
+        </div>
+        <div class="box">
+          <h3>Ocupación — próximos 30 días</h3>
+          <p class="sub">Vista rápida de parcelas y cabañas ocupadas.</p>
+          <div class="occ-grid" id="occ-grid"></div>
+          <div class="occ-legend">
+            <span><i style="background:var(--green-bg)"></i>Libre</span>
+            <span><i style="background:var(--sand)"></i>Señado</span>
+            <span><i style="background:var(--clay)"></i>Ocupado</span>
+          </div>
+          <button class="btn sm ghost" id="new-res" style="width:100%;justify-content:center">+ Nueva reserva</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINANZAS -->
+    <section id="tab-finanzas" hidden>
+      <div class="panel-grid">
+        <div class="box">
+          <h3>Ingresos — últimos 7 días</h3>
+          <p class="sub">Proveeduría + reservas combinadas.</p>
+          <div class="bars" id="bars"></div>
+        </div>
+        <div class="box">
+          <h3>Caja de hoy</h3>
+          <p class="sub">Resumen del día, actualizado en vivo con cada venta.</p>
+          <div class="fin-rows">
+            <div class="fin-row"><span>Ventas de proveeduría</span><b id="fin-pos">$0</b></div>
+            <div class="fin-row"><span>Reservas cobradas</span><b>$186.000</b></div>
+            <div class="fin-row"><span>Gastos del día</span><b>− $24.500</b></div>
+            <div class="fin-row fin-total"><span>Saldo de caja</span><b id="fin-total">$0</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ticket modal -->
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="ticket" id="ticket-body"></div>
+    <div class="tt-foot">
+      <button class="btn ghost sm" id="ticket-close">Cerrar</button>
+      <button class="btn sm" id="ticket-print">Imprimir de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600);}
+
+/* view toggle */
+$('#v-site').onclick=()=>setView('site');
+$('#v-admin').onclick=()=>setView('admin');
+function setView(v){
+  $('#site').hidden = v!=='site';
+  $('#admin').hidden = v!=='admin';
+  $('#v-site').setAttribute('aria-pressed', v==='site');
+  $('#v-admin').setAttribute('aria-pressed', v==='admin');
+  if(v==='admin') setTimeout(()=>$('#scan-input')?.focus(),50);
+  window.scrollTo({top:0});
+}
+
+/* ---------- Proveeduría / POS ---------- */
+const PROD = [
+  {code:'7791234000011',name:'Agua mineral 1,5L',price:1800,stock:64,icon:'bottle'},
+  {code:'7791234000028',name:'Gaseosa cola 1,5L',price:2600,stock:38,icon:'bottle'},
+  {code:'7791234000035',name:'Cerveza lata 473ml',price:2200,stock:7,icon:'bottle'},
+  {code:'7791234000042',name:'Carbón 3kg',price:4200,stock:22,icon:'wood'},
+  {code:'7791234000059',name:'Leña — atado',price:3500,stock:3,icon:'flame'},
+  {code:'7791234000066',name:'Hielo 2kg',price:1900,stock:0,icon:'ice'},
+  {code:'7791234000073',name:'Repelente aerosol',price:5400,stock:14,icon:'spray'},
+  {code:'7791234000080',name:'Protector solar FPS50',price:7800,stock:9,icon:'sun'},
+  {code:'7791234000097',name:'Papas fritas 150g',price:2100,stock:40,icon:'bag'},
+  {code:'7791234000103',name:'Pan casero',price:2800,stock:16,icon:'bread'},
+  {code:'7791234000110',name:'Café en sobre',price:1500,stock:50,icon:'coffee'},
+  {code:'7791234000127',name:'Hielo en bolsa 5kg',price:3900,stock:5,icon:'ice'},
+];
+const cart={};
+$('#sample-codes').innerHTML = PROD.slice(0,6).map(p=>`<button data-code="${p.code}">${esc(p.name)}</button>`).join('');
+$$('#sample-codes button').forEach(b=>b.onclick=()=>scan(b.dataset.code));
+
+function byCode(c){return PROD.find(p=>p.code===c);}
+function scan(code){
+  const p=byCode((code||'').trim());
+  if(!p){toast('Código no encontrado en el catálogo (demo).');return;}
+  if(p.stock<=0){toast(`${p.name}: sin stock — no se puede vender.`);return;}
+  cart[p.code]=(cart[p.code]||0)+1;
+  renderPos();
+  toast(`Escaneado: ${p.name}`);
+}
+$('#scan-go').onclick=()=>{scan($('#scan-input').value);$('#scan-input').value='';};
+$('#scan-input').addEventListener('keydown',e=>{if(e.key==='Enter'){scan(e.target.value);e.target.value='';}});
+
+function renderPos(){
+  const ids=Object.keys(cart).filter(c=>cart[c]>0);
+  $('#pos-lines').innerHTML = ids.length ? ids.map(c=>{
+    const p=byCode(c), q=cart[c];
+    return `<div class="pos-line"><div class="mini"><svg width="20" height="20" style="color:var(--teal)"><use href="#i-${p.icon}"/></svg></div>
+    <div><b>${esc(p.name)}</b><small>${q} × ${money(p.price)}</small></div>
+    <div class="sum">${money(p.price*q)}</div>
+    <button class="btn sm ghost" data-rm="${c}" aria-label="Quitar">×</button></div>`;
+  }).join('') : '<div class="empty-pos">Sin productos escaneados todavía. Probá un código de arriba.</div>';
+  $$('#pos-lines [data-rm]').forEach(b=>b.onclick=()=>{delete cart[b.dataset.rm];renderPos();});
+  const total=ids.reduce((s,c)=>s+byCode(c).price*cart[c],0);
+  $('#pos-total').textContent=money(total);
+  $('#fin-pos').textContent=money(total+312000);
+  $('#fin-total').textContent=money(total+312000+186000-24500);
+  renderStock();
+}
+function renderStock(){
+  $('#stock-body').innerHTML = PROD.map(p=>{
+    const inCart=cart[p.code]||0, left=p.stock-inCart;
+    const st = left<=0?['out','Agotado']: left<=10?['low','Bajo']:['ok','Disponible'];
+    return `<tr><td>${esc(p.name)}</td><td class="num">${money(p.price)}</td><td class="num">${left}</td><td><span class="chip ${st[0]}">${st[1]}</span></td></tr>`;
+  }).join('');
+}
+$$('.pay-opts button').forEach(b=>b.onclick=()=>{$$('.pay-opts button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');});
+
+$('#pos-charge').onclick=()=>{
+  const ids=Object.keys(cart).filter(c=>cart[c]>0);
+  if(!ids.length){toast('Escaneá al menos un producto antes de cobrar.');return;}
+  const total=ids.reduce((s,c)=>s+byCode(c).price*cart[c],0);
+  const pay=$('.pay-opts button[aria-pressed="true"]').dataset.pay;
+  const now=new Date();
+  $('#ticket-body').innerHTML = `
+    <div class="tt-head"><b>CAMPING RÍO GRANDE</b><br>Villa Yacanto · Calamuchita, Córdoba<br>Proveeduría — Ticket no fiscal (demo)</div>
+    <hr>
+    ${ids.map(c=>{const p=byCode(c),q=cart[c];return `<div class="tt-row"><span>${q}x ${esc(p.name)}</span><span>${money(p.price*q)}</span></div>`;}).join('')}
+    <hr>
+    <div class="tt-row"><b>TOTAL</b><b>${money(total)}</b></div>
+    <div class="tt-row"><span>Medio de pago</span><span>${esc(pay)}</span></div>
+    <hr>
+    <div style="text-align:center">${now.toLocaleDateString('es-AR')} ${now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}<br>¡Gracias por tu compra!</div>`;
+  $('#overlay').classList.add('on');$('#modal').classList.add('on');
+  for(const c of ids) delete cart[c];
+  renderPos();
+};
+$('#ticket-close').onclick=()=>{$('#overlay').classList.remove('on');$('#modal').classList.remove('on');};
+$('#overlay').onclick=()=>{$('#overlay').classList.remove('on');$('#modal').classList.remove('on');};
+$('#ticket-print').onclick=()=>toast('Enviado a la tickeadora (demo) — en el sistema real, imprime automático.');
+
+/* ---------- Reservas ---------- */
+const RES=[
+  {nombre:'Familia Gómez',aloj:'Parcela 12',in:'28/11',out:'02/12',st:'conf'},
+  {nombre:'Martina Ibáñez',aloj:'Cabaña 3',in:'29/11',out:'01/12',st:'seña'},
+  {nombre:'Grupo Los Pinos (6 pers.)',aloj:'Parcelas 5-6',in:'05/12',out:'09/12',st:'conf'},
+  {nombre:'Diego Farías',aloj:'Dormi 1',in:'12/12',out:'14/12',st:'pend'},
+];
+const RST={conf:['ok','Confirmada'],seña:['low','Señado'],pend:['sky','Pendiente']};
+$('#reservas-body').innerHTML = RES.map(r=>{const s=RST[r.st];return `<tr><td>${esc(r.nombre)}</td><td>${esc(r.aloj)}</td><td>${r.in}</td><td>${r.out}</td><td><span class="chip ${s[0]}">${s[1]}</span></td></tr>`;}).join('');
+(function(){
+  let html='';
+  for(let i=0;i<30;i++){
+    const r=Math.random();
+    html+=`<span class="${r<.15?'busy':r<.3?'hold':''}"></span>`;
+  }
+  $('#occ-grid').innerHTML=html;
+})();
+$('#new-res').onclick=()=>toast('Demo: acá se abre el formulario para cargar una reserva nueva.');
+
+/* ---------- Finanzas ---------- */
+const DAYS=[['Lun',210000],['Mar',180000],['Mié',240000],['Jue',260000],['Vie',410000],['Sáb',520000],['Hoy',312000]];
+const max=Math.max(...DAYS.map(d=>d[1]));
+$('#bars').innerHTML = DAYS.map(([lab,v])=>`<div class="col"><div class="fill" style="height:${Math.round(v/max*100)}%"></div><span class="lab">${lab}</span></div>`).join('');
+
+/* ---------- Admin tabs ---------- */
+$$('.tabs button').forEach(b=>b.onclick=()=>{
+  $$('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+  b.setAttribute('aria-selected','true');
+  ['pos','reservas','finanzas'].forEach(t=>$('#tab-'+t).hidden = t!==b.dataset.tab);
+});
+
+/* ---------- KPIs ---------- */
+$('#kpis').innerHTML = `
+  <div><b id="kpi-caja">$0</b><span>Caja de hoy</span></div>
+  <div><b>4</b><span>Reservas activas</span></div>
+  <div><b>4</b><span>Productos con stock bajo</span></div>
+  <div><b>96%</b><span>Ocupación este fin de semana</span></div>`;
+function syncKpi(){$('#kpi-caja').textContent=$('#fin-total').textContent;}
+const _renderPos=renderPos;
+renderPos=function(){_renderPos();syncKpi();};
+
+renderPos();
+})();
+</script>
+</body>
+</html>

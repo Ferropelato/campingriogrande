@@ -1,0 +1,259 @@
+import Image from "next/image";
+import { SiteHeader } from "@/components/site/header";
+import { SiteFooter } from "@/components/site/footer";
+
+export default function HomePage() {
+  return (
+    <>
+      <SiteHeader />
+
+      <section className="relative flex h-[78vh] min-h-[460px] items-end">
+        <Image
+          src="/images/camping-2.avif"
+          alt="Río Grande, aguas transparentes entre las sierras"
+          fill
+          priority
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/75" />
+        <div className="relative mx-auto w-full max-w-6xl px-5 pb-14 text-stone-50">
+          <span className="text-sm font-semibold uppercase tracking-wide text-amber-300">
+            Villa Yacanto · Calamuchita · Córdoba
+          </span>
+          <h1 className="mt-3 max-w-xl text-balance font-serif text-5xl font-semibold leading-tight sm:text-6xl">
+            Camping Río Grande
+          </h1>
+          <p className="mt-4 max-w-md text-lg text-stone-200">
+            Parcelas de acampe, cabañas y el río más transparente de
+            Calamuchita. Desconexión real, a los pies de la sierra.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a
+              href="#contacto"
+              className="rounded-lg bg-orange-700 px-5 py-3 font-semibold text-white hover:bg-orange-800"
+            >
+              Reservar ahora
+            </a>
+            <a
+              href="#alojamiento"
+              className="rounded-lg border border-white/50 bg-white/10 px-5 py-3 font-semibold text-white"
+            >
+              Ver alojamientos
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <div className="border-b border-stone-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-10 gap-y-4 px-5 py-5 text-center">
+          <Stat value="9.4 / 10" label="357 reseñas" />
+          <Stat value="Río natural" label="Ollas y saltos" />
+          <Stat value="Wifi Starlink" label="En el quincho" />
+          <Stat value="Agua caliente" label="En duchas" />
+        </div>
+      </div>
+
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <div className="grid items-center gap-11 md:grid-cols-2">
+          <Image
+            src="/images/camping.avif"
+            alt="Espacio del quincho de Camping Río Grande"
+            width={640}
+            height={480}
+            className="aspect-[4/3] w-full rounded-2xl object-cover"
+          />
+          <div>
+            <span className="text-sm font-semibold uppercase tracking-wide text-emerald-700">
+              El lugar
+            </span>
+            <h2 className="mt-2 text-balance font-serif text-3xl font-semibold">
+              Inmersión real en la sierra de Calamuchita
+            </h2>
+            <p className="mt-4 text-stone-600">
+              Ubicado en la zona rural de Villa Yacanto, Río Grande es un
+              destino pensado para la desconexión y el contacto directo con
+              un paisaje serrano agreste y preservado. El río que le da
+              nombre al camping es el protagonista: aguas transparentes y
+              ollas profundas ideales para nadar y saltar desde las rocas.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="alojamiento" className="mx-auto max-w-6xl px-5 py-16">
+        <SectionHead
+          eyebrow="Alojamiento"
+          title="Elegí tu forma de quedarte"
+          subtitle="Desde la carpa propia hasta una cabaña con techo."
+        />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <LodgingCard
+            image="/images/camping-1.avif"
+            title="Zona de acampe"
+            description="Parcelas con sombra, asadores con parrilla propia y baños nuevos a pocos pasos."
+            tag="Se permiten perros pequeños"
+          />
+          <LodgingCard
+            image="/images/camping-3.avif"
+            title="Cabañas y dormis"
+            description="Más resguardo que una carpa, para quienes buscan algo de estructura sin perder el espíritu del lugar."
+            tag="Desconexión total"
+            tagClass="bg-sky-50 text-sky-700"
+          />
+          <LodgingCard
+            image="/images/camping-4.avif"
+            title="El quincho"
+            description="El corazón social del camping: parrilla común, mesas techadas, luz, enchufes y wifi vía Starlink."
+            tag="Punto de conectividad"
+          />
+        </div>
+      </section>
+
+      <section id="servicios" className="bg-white py-16">
+        <div className="mx-auto max-w-6xl px-5">
+          <SectionHead
+            eyebrow="Servicios"
+            title="Lo rústico, con lo esencial cubierto"
+          />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Service icon="💧" title="Duchas con agua caliente" description="Vestidores separados, instalaciones nuevas." />
+            <Service icon="🛒" title="Proveeduría" description="Productos básicos y bebidas. Traé tus frescos." />
+            <Service icon="🍲" title="Restaurante" description="Comida casera para los días en que preferís no cocinar." />
+            <Service icon="📶" title="Wifi Starlink" description="Conexión en el quincho; en el resto, desconexión total." />
+          </div>
+        </div>
+      </section>
+
+      <section id="galeria" className="mx-auto max-w-6xl px-5 py-16">
+        <SectionHead eyebrow="Galería" title="El río, las sierras y el camping" />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <GalleryImage src="/images/camping-2.avif" alt="Río" className="col-span-2 row-span-2 aspect-square" />
+          <GalleryImage src="/images/camping.avif" alt="Quincho" className="aspect-square" />
+          <GalleryImage src="/images/camping-1.avif" alt="Parcelas" className="aspect-square" />
+          <GalleryImage src="/images/camping-3.avif" alt="Cabañas" className="aspect-square" />
+          <GalleryImage src="/images/camping-4.avif" alt="Espacio social" className="aspect-square" />
+        </div>
+      </section>
+
+      <section id="contacto" className="bg-emerald-950 py-16 text-stone-50">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 md:grid-cols-2">
+          <div>
+            <span className="text-sm font-semibold uppercase tracking-wide text-amber-300">
+              Reservá tu estadía
+            </span>
+            <h2 className="mt-2 text-balance font-serif text-3xl font-semibold">
+              Te esperamos en Río Grande
+            </h2>
+            <p className="mt-3 text-emerald-100/80">
+              Contanos tus fechas y te confirmamos disponibilidad de parcela
+              o cabaña.
+            </p>
+            <ul className="mt-6 flex flex-col gap-3 text-sm">
+              <ContactItem label="Ubicación" value="Villa Yacanto, Calamuchita, Córdoba" />
+              <ContactItem label="Contacto" value="WhatsApp — a confirmar con el camping" />
+              <ContactItem label="Acceso" value="Camino de ripio desde Villa Yacanto" />
+            </ul>
+            <a
+              href="#"
+              className="mt-7 inline-block rounded-lg bg-orange-700 px-5 py-3 font-semibold text-white hover:bg-orange-800"
+            >
+              Reservar por WhatsApp
+            </a>
+          </div>
+          <div className="flex min-h-[14rem] items-center justify-center rounded-2xl border border-white/15 bg-white/5 p-8 text-center text-sm text-emerald-100/70">
+            Mapa interactivo de ubicación
+            <br />
+            (se integra con el sitio real)
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter />
+    </>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="text-center">
+      <p className="font-serif text-xl font-semibold text-emerald-800">{value}</p>
+      <p className="text-xs uppercase tracking-wide text-stone-500">{label}</p>
+    </div>
+  );
+}
+
+function SectionHead({
+  eyebrow,
+  title,
+  subtitle,
+}: {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+}) {
+  return (
+    <div className="mx-auto mb-9 max-w-xl text-center">
+      <span className="text-sm font-semibold uppercase tracking-wide text-emerald-700">
+        {eyebrow}
+      </span>
+      <h2 className="mt-1 text-balance font-serif text-3xl font-semibold">{title}</h2>
+      {subtitle && <p className="mt-2.5 text-stone-500">{subtitle}</p>}
+    </div>
+  );
+}
+
+function LodgingCard({
+  image,
+  title,
+  description,
+  tag,
+  tagClass = "bg-amber-50 text-amber-700",
+}: {
+  image: string;
+  title: string;
+  description: string;
+  tag: string;
+  tagClass?: string;
+}) {
+  return (
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white">
+      <Image src={image} alt={title} width={400} height={300} className="aspect-[4/3] w-full object-cover" />
+      <div className="p-5">
+        <h3 className="font-semibold text-stone-900">{title}</h3>
+        <p className="mt-2 text-sm text-stone-500">{description}</p>
+        <span className={`mt-3 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${tagClass}`}>
+          {tag}
+        </span>
+      </div>
+    </article>
+  );
+}
+
+function Service({ icon, title, description }: { icon: string; title: string; description: string }) {
+  return (
+    <div className="rounded-xl border border-stone-200 bg-stone-50 p-5">
+      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-700 text-lg text-white">
+        {icon}
+      </div>
+      <h3 className="text-sm font-semibold text-stone-800">{title}</h3>
+      <p className="mt-1 text-sm text-stone-500">{description}</p>
+    </div>
+  );
+}
+
+function GalleryImage({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+  return (
+    <div className={`relative overflow-hidden rounded-xl ${className}`}>
+      <Image src={src} alt={alt} fill className="object-cover" />
+    </div>
+  );
+}
+
+function ContactItem({ label, value }: { label: string; value: string }) {
+  return (
+    <li>
+      <p className="text-xs font-semibold uppercase tracking-wide text-amber-300">{label}</p>
+      <p className="text-emerald-50">{value}</p>
+    </li>
+  );
+}

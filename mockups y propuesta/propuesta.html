@@ -1,0 +1,295 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Propuesta Camping Río Grande</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /*
+    Layout concept: a single scrolling memo, river-stone rhythm —
+    each phase is a "stop" along a vertical path, like a camp map.
+  */
+  :root{
+    --bg:#f6f3ec;
+    --surface:#ffffff;
+    --ink:#23301f;
+    --ink-soft:#5b6650;
+    --line:#dcd6c4;
+    --accent:#3f6b4a;
+    --accent-soft:#e7eee0;
+    --wood:#a6603a;
+    --wood-soft:#f3e3d6;
+    --river:#2f6f80;
+    --river-soft:#e1eef0;
+    --font-display:'Fraunces',Georgia,serif;
+    --font-body:'Inter',system-ui,sans-serif;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1b2118;
+      --surface:#232a1f;
+      --ink:#eef0e7;
+      --ink-soft:#aab39e;
+      --line:#38412f;
+      --accent:#8fc39b;
+      --accent-soft:#2b352a;
+      --wood:#d79b76;
+      --wood-soft:#332920;
+      --river:#8fd0de;
+      --river-soft:#1f3337;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1b2118;
+    --surface:#232a1f;
+    --ink:#eef0e7;
+    --ink-soft:#aab39e;
+    --line:#38412f;
+    --accent:#8fc39b;
+    --accent-soft:#2b352a;
+    --wood:#d79b76;
+    --wood-soft:#332920;
+    --river:#8fd0de;
+    --river-soft:#1f3337;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.6;
+    padding-left:max(16px, env(safe-area-inset-left,0px));
+    padding-right:max(16px, env(safe-area-inset-right,0px));
+  }
+  .wrap{max-width:760px;margin:0 auto;padding-block:3rem 5rem}
+
+  header.hero{
+    margin-top:calc(-1 * env(safe-area-inset-top,0px));
+    padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);
+    padding-bottom:2.5rem;
+    background:linear-gradient(180deg,var(--accent-soft),var(--bg));
+  }
+  .hero-inner{max-width:760px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+  .eyebrow{
+    font-family:var(--font-body);
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    font-size:.78rem;
+    color:var(--accent);
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:clamp(1.9rem,5vw,2.7rem);
+    line-height:1.1;
+    margin:.5rem 0 .75rem;
+    text-wrap:balance;
+  }
+  .sub{color:var(--ink-soft);font-size:1.05rem;max-width:34rem}
+
+  .meta-row{
+    display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;
+    margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid var(--line);
+  }
+  .meta-item{min-width:0}
+  .meta-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+  .meta-value{font-weight:600}
+
+  section{margin-top:3rem}
+  h2{
+    font-family:var(--font-display);
+    font-size:1.5rem;
+    font-weight:600;
+    margin:0 0 .25rem;
+  }
+  .section-intro{color:var(--ink-soft);margin:0 0 1.5rem;max-width:36rem}
+
+  .phase{
+    display:flex;gap:1.25rem;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--surface);
+    padding:1.5rem;
+    margin-bottom:1.25rem;
+  }
+  .phase-num{
+    flex:none;width:2.75rem;height:2.75rem;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-weight:600;font-size:1.15rem;
+  }
+  .phase-body{min-width:0;flex:1}
+  .phase-title{font-weight:700;font-size:1.1rem;margin-bottom:.15rem}
+  .phase-tag{display:inline-block;font-size:.72rem;color:var(--ink-soft);margin-bottom:.6rem}
+  .phase ul{margin:.5rem 0 0;padding-left:1.1rem}
+  .phase li{margin-bottom:.35rem}
+  .phase li::marker{color:var(--accent)}
+
+  .pill-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+  .pill{
+    font-size:.74rem;padding:.3rem .65rem;border-radius:99px;
+    background:var(--wood-soft);color:var(--wood);font-weight:600;
+  }
+  .pill.river{background:var(--river-soft);color:var(--river)}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media (max-width:560px){.grid-2{grid-template-columns:1fr}}
+  .card{
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    padding:1.1rem 1.25rem;min-width:0;
+  }
+  .card h3{font-size:.95rem;margin:0 0 .5rem;font-family:var(--font-body);font-weight:700}
+  .card ul{margin:0;padding-left:1.1rem}
+  .card li{margin-bottom:.3rem;font-size:.94rem;color:var(--ink-soft)}
+
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  thead th{
+    text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-soft);border-bottom:1px solid var(--line);padding:.5rem .6rem;
+  }
+  tbody td{padding:.65rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  .table-wrap table{min-width:420px}
+
+  .note{
+    border-left:3px solid var(--wood);background:var(--wood-soft);
+    border-radius:0 10px 10px 0;padding:.9rem 1.1rem;color:var(--ink);font-size:.94rem;
+  }
+  .note strong{color:var(--wood)}
+
+  footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.85rem}
+</style>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Propuesta de desarrollo</span>
+    <h1>Sistema integral para Camping Río Grande</h1>
+    <p class="sub">Un solo sistema que une sitio web, proveeduría con lector y tickeadora, reservas y facturación — pensado para crecer por etapas sin romper lo ya construido.</p>
+    <div class="meta-row">
+      <div class="meta-item"><div class="meta-label">Preparado para</div><div class="meta-value">Camping Río Grande</div></div>
+      <div class="meta-item"><div class="meta-label">Fecha</div><div class="meta-value">26 de noviembre de 2026</div></div>
+      <div class="meta-item"><div class="meta-label">Condición fiscal</div><div class="meta-value">Monotributista</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2>Idea general</h2>
+    <p class="section-intro">Hoy el camping no tiene presencia web propia, y la proveeduría se maneja sin un sistema que registre stock y ventas. En lugar de resolver cada necesidad con una herramienta separada, se construye <strong>una sola plataforma</strong> con módulos que comparten los mismos datos, usuarios y diseño. Se entrega por etapas para que cada una funcione sola desde el primer día, pero todas encajan en la misma base desde el diseño inicial.</p>
+    <div class="note">
+      <strong>Por qué importa hacerlo integrado:</strong> si la proveeduría, las reservas y la facturación vivieran en sistemas distintos, cada venta habría que registrarla dos o tres veces a mano. Con un solo sistema, un movimiento de stock, una reserva o un ticket impactan automáticamente en la misma caja y los mismos reportes.
+    </div>
+  </section>
+
+  <section>
+    <h2>Etapas del proyecto</h2>
+    <p class="section-intro">Cada etapa agrega un módulo nuevo sobre la misma base técnica. El camping puede empezar a usar cada etapa en cuanto está lista, sin esperar a que el proyecto completo termine.</p>
+
+    <div class="phase">
+      <div class="phase-num">1</div>
+      <div class="phase-body">
+        <div class="phase-title">Sitio web + Proveeduría</div>
+        <span class="phase-tag">Base del sistema — primera entrega</span>
+        <ul>
+          <li>Sitio web público: presentación del camping, fotos, servicios, ubicación, formas de contacto y botón directo a WhatsApp.</li>
+          <li>Dominio propio a nombre del camping, conectado y funcionando.</li>
+          <li>Panel de proveeduría: alta de productos, control de stock, registro de ventas.</li>
+          <li>Lector de código de barras USB conectado a la caja — escanea y carga el producto al instante.</li>
+          <li>Impresión de tickets en la tickeadora USB al cerrar una venta.</li>
+          <li>Login con roles (dueño / encargado de proveeduría) sobre la misma base de usuarios que usarán las etapas siguientes.</li>
+        </ul>
+        <div class="pill-row"><span class="pill">Lector USB</span><span class="pill">Tickeadora USB</span><span class="pill river">Dominio propio</span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">2</div>
+      <div class="phase-body">
+        <div class="phase-title">Reservas</div>
+        <span class="phase-tag">Se suma sobre la misma base</span>
+        <ul>
+          <li>Calendario de disponibilidad por parcela o cabaña.</li>
+          <li>Registro de reservas con datos del huésped, fechas y seña.</li>
+          <li>Vista para el dueño de ocupación por día/semana/temporada.</li>
+          <li>Opción a futuro: que el huésped reserve directo desde la web pública.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">3</div>
+      <div class="phase-body">
+        <div class="phase-title">Finanzas y facturación</div>
+        <span class="phase-tag">Cierra el circuito completo</span>
+        <ul>
+          <li>Caja diaria: ingresos de proveeduría + reservas en un solo lugar.</li>
+          <li>Registro de gastos y reportes simples (qué se vendió, qué queda, qué entró).</li>
+          <li>Conexión con ARCA para facturación electrónica: el sistema pide el CAE automático y lo imprime en el ticket, sin que nadie tenga que entrar a ARCA en cada venta.</li>
+        </ul>
+        <div class="pill-row"><span class="pill river">Integración ARCA</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cómo funcionan el lector y la tickeadora</h2>
+    <p class="section-intro">Ambos periféricos se integran al mismo sistema, no como programas aparte.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Lector de códigos (USB)</h3>
+        <ul>
+          <li>Funciona como un teclado: no necesita instalación ni driver especial.</li>
+          <li>Se enchufa en la PC de la proveeduría y escribe directo en el campo de búsqueda del sistema.</li>
+          <li>El operador escanea el producto y éste aparece cargado al instante en la venta.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tickeadora (USB)</h3>
+        <ul>
+          <li>Un pequeño agente de impresión, parte del mismo sistema, corre en esa PC y recibe la orden de imprimir.</li>
+          <li>Al cerrar una venta, el ticket sale impreso automáticamente.</li>
+          <li>Cuando se active la Etapa 3, el mismo ticket incluye el CAE y el QR fiscal exigidos por ARCA.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Lo que necesitamos del camping</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Para qué</th><th>Qué se necesita</th></tr></thead>
+        <tbody>
+          <tr><td>Sitio web</td><td>Textos, fotos del lugar y datos de contacto que quiera mostrar.</td></tr>
+          <tr><td>Dominio</td><td>Compra del dominio a su nombre (lo gestionamos juntos).</td></tr>
+          <tr><td>Proveeduría</td><td>Listado inicial de productos y precios para cargar el catálogo.</td></tr>
+          <tr><td>Hardware</td><td>El lector y la tickeadora USB que ya tiene, conectados a la PC de la proveeduría.</td></tr>
+          <tr><td>Facturación (Etapa 3)</td><td>CUIT, clave fiscal y categoría de monotributo habilitados para facturación electrónica — ya los tiene.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stack técnico</h2>
+    <p class="section-intro">Una sola aplicación web, con los tres módulos corriendo sobre la misma base de datos y el mismo panel de administración.</p>
+    <div class="pill-row">
+      <span class="pill">Next.js</span>
+      <span class="pill">PostgreSQL</span>
+      <span class="pill river">Hosting en la nube</span>
+      <span class="pill river">Agente local de impresión</span>
+    </div>
+  </section>
+
+  <footer>
+    Propuesta sujeta a ajustes una vez conversados los tiempos y la inversión de cada etapa con el dueño del camping.
+  </footer>
+
+</div>
