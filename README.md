@@ -4,6 +4,11 @@ Sitio web público + panel interno (login con roles, proveeduría con punto de
 venta y stock, reservas con control de ocupación, finanzas con caja diaria y
 gastos). Construido con Next.js, PostgreSQL (Prisma) y Tailwind CSS.
 
+**En vivo (demo)**: https://campingriogrande.vercel.app — desplegado en
+Vercel, con una base Prisma Postgres (plan gratuito) conectada. Cada push a
+`main` hace un deploy automático, que corre las migraciones y el seed antes
+de compilar.
+
 ## Requisitos
 
 - Node.js 20+
