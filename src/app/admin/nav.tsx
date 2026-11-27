@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { $Enums } from "@/generated/prisma/client";
+import type { $Enums } from "@prisma/client";
 
 const LINKS = [
   { href: "/admin", label: "Dashboard", exact: true, roles: ["DUENO", "PROVEEDURIA"] },

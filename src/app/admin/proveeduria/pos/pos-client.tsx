@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatMoney } from "@/lib/money";
 import { charge, type SaleReceipt } from "./actions";
-import type { $Enums } from "@/generated/prisma/client";
+import type { $Enums } from "@prisma/client";
 
 type Product = {
   id: string;

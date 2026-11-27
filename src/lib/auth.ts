@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
-import type { $Enums } from "@/generated/prisma/client";
+import type { $Enums } from "@prisma/client";
 
 const COOKIE_NAME = "session";
 const secret = new TextEncoder().encode(

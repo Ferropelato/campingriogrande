@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/lib/money";
 import { updateReservationStatus } from "./actions";
-import type { $Enums } from "@/generated/prisma/client";
+import type { $Enums } from "@prisma/client";
 
 const STATUS_LABEL: Record<$Enums.ReservationStatus, { label: string; className: string }> = {
   PENDIENTE: { label: "Pendiente", className: "bg-sky-50 text-sky-700" },

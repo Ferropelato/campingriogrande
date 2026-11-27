@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import type { $Enums } from "@/generated/prisma/client";
+import type { $Enums } from "@prisma/client";
 
 export type ChargeItem = { productId: string; quantity: number };
 
