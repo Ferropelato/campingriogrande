@@ -1,8 +1,8 @@
 # Camping Río Grande
 
 Sitio web público + panel interno (login con roles, proveeduría con punto de
-venta y stock, reservas con control de ocupación). Construido con Next.js,
-PostgreSQL (Prisma) y Tailwind CSS.
+venta y stock, reservas con control de ocupación, finanzas con caja diaria y
+gastos). Construido con Next.js, PostgreSQL (Prisma) y Tailwind CSS.
 
 ## Requisitos
 
@@ -44,8 +44,10 @@ http://localhost:3000/admin para el panel interno.
     estado (pendiente / señada / confirmada / cancelada).
   - `admin/reservas/nueva` — alta de reserva, con detección de superposición
     de fechas para el mismo alojamiento.
+  - `admin/finanzas` — caja diaria (ventas + señas − gastos), gráfico de los
+    últimos 7 días y carga de gastos (solo rol Dueño).
 - `prisma/schema.prisma` — modelo de datos (usuarios, productos, ventas,
-  alojamientos, reservas).
+  alojamientos, reservas, gastos).
 
 ## Pistola lectora de códigos de barras
 
@@ -76,8 +78,14 @@ se ajusta directo en `prisma/seed.ts` y se vuelve a correr `npm run db:seed`
   física a mano para probarla.
 - **Dominio propio**: falta que el dueño compre el dominio para conectarlo al
   sitio.
+- **Facturación electrónica (ARCA)**: el módulo de Finanzas ya registra caja
+  y gastos, pero la emisión de comprobantes con CAE requiere el CUIT, el
+  certificado digital y el punto de venta del camping habilitados en ARCA
+  — se conecta en cuanto el dueño los tenga listos.
 
-## Próximas etapas
+## Hosting y dominio
 
-- **Etapa 3**: Finanzas (caja diaria, reportes) y facturación electrónica
-  (integración con ARCA).
+Para producción, lo visto con el dueño es un Cloud Server (Node.js) +
+dominio `.com.ar` en DonWeb (ver la propuesta). El sitio también se puede
+desplegar sin costo en Vercel para que lo pruebe mientras se define el
+hosting definitivo.

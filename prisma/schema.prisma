@@ -28,6 +28,7 @@ model User {
   createdAt    DateTime      @default(now())
   sales        Sale[]
   reservations Reservation[]
+  expenses     Expense[]
 }
 
 model Product {
@@ -110,4 +111,14 @@ model Reservation {
   updatedAt    DateTime           @updatedAt
 
   @@index([lodgingId, checkIn, checkOut])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  description String
+  amountCents Int
+  category    String?
+  createdAt   DateTime @default(now())
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id])
 }

@@ -17,8 +17,9 @@ export async function middleware(req: NextRequest) {
   try {
     const { payload } = await jwtVerify(token, secret);
 
-    const ownerOnly = req.nextUrl.pathname.startsWith(
-      "/admin/proveeduria/productos"
+    const ownerOnlyPaths = ["/admin/proveeduria/productos", "/admin/finanzas"];
+    const ownerOnly = ownerOnlyPaths.some((p) =>
+      req.nextUrl.pathname.startsWith(p)
     );
     if (ownerOnly && payload.role !== "DUENO") {
       return NextResponse.redirect(new URL("/admin/proveeduria/pos", req.url));

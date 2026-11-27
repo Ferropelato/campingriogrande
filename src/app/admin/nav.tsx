@@ -10,9 +10,8 @@ const LINKS = [
   { href: "/admin/proveeduria/ventas", label: "Ventas", roles: ["DUENO", "PROVEEDURIA"] },
   { href: "/admin/proveeduria/productos", label: "Productos y stock", roles: ["DUENO"] },
   { href: "/admin/reservas", label: "Reservas", roles: ["DUENO", "PROVEEDURIA"] },
+  { href: "/admin/finanzas", label: "Finanzas", roles: ["DUENO"] },
 ];
-
-const SOON = [{ label: "Finanzas" }];
 
 export function AdminNav({ role }: { role: $Enums.Role }) {
   const pathname = usePathname();
@@ -38,15 +37,6 @@ export function AdminNav({ role }: { role: $Enums.Role }) {
           </Link>
         );
       })}
-      {SOON.map((item) => (
-        <span
-          key={item.label}
-          title="Disponible en una próxima etapa"
-          className="cursor-not-allowed rounded-full px-3.5 py-1.5 text-sm font-semibold text-stone-300"
-        >
-          {item.label}
-        </span>
-      ))}
     </nav>
   );
 }
