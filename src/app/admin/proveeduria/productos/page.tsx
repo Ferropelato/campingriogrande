@@ -13,8 +13,23 @@ function stockChip(stock: number) {
   return { label: "Disponible", className: "bg-emerald-50 text-emerald-700" };
 }
 
-export default async function ProductosPage() {
+export default async function ProductosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const search = q?.trim() ?? "";
+
   const products = await prisma.product.findMany({
+    where: search
+      ? {
+          OR: [
+            { name: { contains: search, mode: "insensitive" } },
+            { barcode: { contains: search, mode: "insensitive" } },
+          ],
+        }
+      : undefined,
     orderBy: { name: "asc" },
   });
 
@@ -31,6 +46,24 @@ export default async function ProductosPage() {
       </div>
 
       <NewProductForm />
+
+      <form className="flex gap-2" action="/admin/proveeduria/productos">
+        <input
+          type="search"
+          name="q"
+          defaultValue={search}
+          placeholder="Buscar por nombre o código de barras…"
+          className="w-full max-w-sm rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+        />
+        {search && (
+          <Link
+            href="/admin/proveeduria/productos"
+            className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100"
+          >
+            Limpiar
+          </Link>
+        )}
+      </form>
 
       <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
         <table className="w-full min-w-[640px] text-sm">
@@ -85,7 +118,9 @@ export default async function ProductosPage() {
                   colSpan={6}
                   className="px-4 py-8 text-center text-sm text-stone-400"
                 >
-                  Todavía no cargaste productos.
+                  {search
+                    ? `Sin resultados para "${search}".`
+                    : "Todavía no cargaste productos."}
                 </td>
               </tr>
             )}

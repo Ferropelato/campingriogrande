@@ -37,7 +37,7 @@ export default async function AdminLayout({
           </div>
 
           <div className="flex-1">
-            <AdminNav />
+            <AdminNav role={session.role} />
           </div>
 
           <div className="flex items-center gap-3">

@@ -15,7 +15,15 @@ export async function middleware(req: NextRequest) {
   }
 
   try {
-    await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret);
+
+    const ownerOnly = req.nextUrl.pathname.startsWith(
+      "/admin/proveeduria/productos"
+    );
+    if (ownerOnly && payload.role !== "DUENO") {
+      return NextResponse.redirect(new URL("/admin/proveeduria/pos", req.url));
+    }
+
     return NextResponse.next();
   } catch {
     const loginUrl = new URL("/login", req.url);
