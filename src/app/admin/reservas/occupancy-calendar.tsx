@@ -17,15 +17,16 @@ type LodgingWithReservations = {
 };
 
 const STATUS_STYLE: Record<$Enums.ReservationStatus, { className: string; label: string }> = {
-  PENDIENTE: { className: "bg-sky-400", label: "Pendiente" },
-  SENIADA: { className: "bg-amber-500", label: "Señada" },
-  CONFIRMADA: { className: "bg-red-600", label: "Confirmada" },
+  PENDIENTE: { className: "bg-sky-400 text-white", label: "Pendiente" },
+  SENIADA: { className: "bg-amber-500 text-white", label: "Señada" },
+  CONFIRMADA: { className: "bg-red-600 text-white", label: "Confirmada" },
   CANCELADA: { className: "bg-emerald-50", label: "Libre" },
 };
 
 const STATUS_PRIORITY: $Enums.ReservationStatus[] = ["CONFIRMADA", "SENIADA", "PENDIENTE"];
 
 const WEEKDAY_LABEL = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const WEEKEND_DAYS = [0, 6];
 
 function monthLabel(year: number, month: number) {
   const d = new Date(year, month, 1);
@@ -46,6 +47,7 @@ export function OccupancyCalendar({
 }) {
   const today = useMemo(() => new Date(todayISO), [todayISO]);
   const [offset, setOffset] = useState(0);
+  const [lodgingId, setLodgingId] = useState(lodgings[0]?.id ?? "");
 
   const months = useMemo(
     () =>
@@ -58,6 +60,7 @@ export function OccupancyCalendar({
 
   const selected = months[offset];
   const numDays = daysInMonth(selected.year, selected.month);
+  const firstWeekday = new Date(selected.year, selected.month, 1).getDay();
 
   const parsedLodgings = useMemo(
     () =>
@@ -71,6 +74,9 @@ export function OccupancyCalendar({
       })),
     [lodgings]
   );
+
+  const activeLodging =
+    parsedLodgings.find((l) => l.id === lodgingId) ?? parsedLodgings[0];
 
   function statusFor(lodging: typeof parsedLodgings[number], day: Date) {
     const matches = lodging.reservations.filter(
@@ -86,6 +92,12 @@ export function OccupancyCalendar({
 
   const isToday = (y: number, m: number, d: number) =>
     y === today.getFullYear() && m === today.getMonth() && d === today.getDate();
+
+  const cells: Array<{ day: number } | null> = [
+    ...Array.from({ length: firstWeekday }, () => null),
+    ...Array.from({ length: numDays }, (_, i) => ({ day: i + 1 })),
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
 
   return (
     <div className="flex flex-col gap-4">
@@ -105,77 +117,77 @@ export function OccupancyCalendar({
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white p-4">
-        <h2 className="mb-3 text-sm font-semibold text-stone-700">
-          Ocupación — {monthLabel(selected.year, selected.month)}
-        </h2>
-        <table className="min-w-[640px] border-separate border-spacing-1 text-xs">
-          <thead>
-            <tr>
-              <th className="sticky left-0 bg-white px-2 text-left font-normal text-stone-400">
-                &nbsp;
-              </th>
-              {Array.from({ length: numDays }, (_, i) => {
-                const day = i + 1;
-                const weekday = new Date(selected.year, selected.month, day).getDay();
-                const todayCol = isToday(selected.year, selected.month, day);
-                return (
-                  <th
-                    key={i}
-                    className={`w-7 px-0 text-center font-normal ${
-                      todayCol ? "text-emerald-700" : "text-stone-400"
-                    }`}
-                  >
-                    <div className="leading-none">{WEEKDAY_LABEL[weekday]}</div>
-                    <div
-                      className={`leading-none ${todayCol ? "font-bold" : ""}`}
-                    >
-                      {day}
-                    </div>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
+      <div className="rounded-2xl border border-stone-200 bg-white p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-stone-700">
+            Ocupación — {monthLabel(selected.year, selected.month)}
+          </h2>
+          <div className="flex gap-1.5 overflow-x-auto">
             {parsedLodgings.map((l) => (
-              <tr key={l.id}>
-                <td className="sticky left-0 whitespace-nowrap bg-white px-2 text-stone-600">
-                  {l.name}
-                </td>
-                {Array.from({ length: numDays }, (_, i) => {
-                  const day = new Date(selected.year, selected.month, i + 1);
-                  const match = statusFor(l, day);
-                  const style = match ? STATUS_STYLE[match.status] : null;
-                  return (
-                    <td key={i} className="p-0">
-                      <div
-                        className={`h-5 w-7 rounded ${
-                          style ? style.className : "bg-emerald-50"
-                        }`}
-                        title={
-                          match
-                            ? `${match.guestName} — ${STATUS_STYLE[match.status].label}`
-                            : "Libre"
-                        }
-                      />
-                    </td>
-                  );
-                })}
-              </tr>
+              <button
+                key={l.id}
+                onClick={() => setLodgingId(l.id)}
+                className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  l.id === activeLodging?.id
+                    ? "bg-emerald-700 text-white"
+                    : "border border-stone-200 text-stone-600 hover:bg-stone-100"
+                }`}
+              >
+                {l.name}
+              </button>
             ))}
-            {parsedLodgings.length === 0 && (
-              <tr>
-                <td className="px-2 py-4 text-stone-400">
-                  No hay alojamientos activos.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        <div className="mt-3 flex flex-wrap gap-4 text-xs text-stone-500">
+          </div>
+        </div>
+
+        {activeLodging ? (
+          <div className="grid grid-cols-7 gap-1.5">
+            {WEEKDAY_LABEL.map((label, i) => (
+              <div
+                key={label}
+                className={`pb-1 text-center text-xs font-semibold ${
+                  WEEKEND_DAYS.includes(i) ? "text-emerald-700" : "text-stone-400"
+                }`}
+              >
+                {label}
+              </div>
+            ))}
+            {cells.map((cell, i) => {
+              if (!cell) return <div key={i} />;
+              const weekday = (firstWeekday + (cell.day - 1)) % 7;
+              const isWeekend = WEEKEND_DAYS.includes(weekday);
+              const dayDate = new Date(selected.year, selected.month, cell.day);
+              const match = statusFor(activeLodging, dayDate);
+              const style = match ? STATUS_STYLE[match.status] : null;
+              const todayCell = isToday(selected.year, selected.month, cell.day);
+              return (
+                <div
+                  key={i}
+                  title={
+                    match
+                      ? `${match.guestName} — ${STATUS_STYLE[match.status].label}`
+                      : "Libre"
+                  }
+                  className={`flex aspect-square flex-col items-center justify-center rounded-lg text-sm ${
+                    style ? style.className : isWeekend ? "bg-emerald-100/60" : "bg-stone-50"
+                  } ${todayCell ? "ring-2 ring-stone-900" : ""}`}
+                >
+                  <span className={`font-semibold ${!style && isWeekend ? "text-emerald-800" : ""}`}>
+                    {cell.day}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="px-2 py-4 text-sm text-stone-400">No hay alojamientos activos.</p>
+        )}
+
+        <div className="mt-4 flex flex-wrap gap-4 text-xs text-stone-500">
           <span className="flex items-center gap-1.5">
             <span className="h-3 w-3 rounded bg-emerald-50" /> Libre
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded bg-emerald-100/60" /> Fin de semana
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-3 w-3 rounded bg-sky-400" /> Pendiente
