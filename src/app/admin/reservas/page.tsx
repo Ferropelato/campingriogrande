@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/lib/money";
 import { updateReservationStatus } from "./actions";
+import { OccupancyCalendar } from "./occupancy-calendar";
 import type { $Enums } from "@prisma/client";
 
 const STATUS_LABEL: Record<$Enums.ReservationStatus, { label: string; className: string }> = {
@@ -11,15 +12,14 @@ const STATUS_LABEL: Record<$Enums.ReservationStatus, { label: string; className:
   CANCELADA: { label: "Cancelada", className: "bg-red-50 text-red-700" },
 };
 
-const DAYS_AHEAD = 14;
+const MONTHS_AHEAD = 12;
 
 const collator = new Intl.Collator("es-AR", { numeric: true });
 
 export default async function ReservasPage() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const horizon = new Date(today);
-  horizon.setDate(horizon.getDate() + DAYS_AHEAD);
+  const horizon = new Date(today.getFullYear(), today.getMonth() + MONTHS_AHEAD, 1);
 
   const [reservations, lodgings] = await Promise.all([
     prisma.reservation.findMany({
@@ -65,63 +65,19 @@ export default async function ReservasPage() {
         </Link>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white p-4">
-        <h2 className="mb-3 text-sm font-semibold text-stone-700">
-          Ocupación — próximos {DAYS_AHEAD} días
-        </h2>
-        <table className="min-w-[640px] border-separate border-spacing-1 text-xs">
-          <thead>
-            <tr>
-              <th className="sticky left-0 bg-white px-2 text-left font-normal text-stone-400">
-                &nbsp;
-              </th>
-              {Array.from({ length: DAYS_AHEAD }, (_, i) => {
-                const d = new Date(today);
-                d.setDate(d.getDate() + i);
-                return (
-                  <th key={i} className="w-6 px-0 text-center font-normal text-stone-400">
-                    {d.getDate()}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {lodgings.map((l) => (
-              <tr key={l.id}>
-                <td className="sticky left-0 whitespace-nowrap bg-white px-2 text-stone-600">
-                  {l.name}
-                </td>
-                {Array.from({ length: DAYS_AHEAD }, (_, i) => {
-                  const d = new Date(today);
-                  d.setDate(d.getDate() + i);
-                  const occupied = l.reservations.some(
-                    (r) => r.checkIn <= d && r.checkOut > d
-                  );
-                  return (
-                    <td key={i} className="p-0">
-                      <div
-                        className={`h-5 w-6 rounded ${
-                          occupied ? "bg-orange-700" : "bg-emerald-50"
-                        }`}
-                        title={occupied ? "Ocupado" : "Libre"}
-                      />
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="mt-3 flex gap-4 text-xs text-stone-500">
-          <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-emerald-50" /> Libre
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-orange-700" /> Ocupado
-          </span>
-        </div>
-      </div>
+      <OccupancyCalendar
+        todayISO={today.toISOString()}
+        lodgings={lodgings.map((l) => ({
+          id: l.id,
+          name: l.name,
+          reservations: l.reservations.map((r) => ({
+            checkIn: r.checkIn.toISOString(),
+            checkOut: r.checkOut.toISOString(),
+            status: r.status,
+            guestName: r.guestName,
+          })),
+        }))}
+      />
 
       <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
         <table className="w-full min-w-[720px] text-sm">

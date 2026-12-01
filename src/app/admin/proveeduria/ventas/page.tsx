@@ -18,7 +18,7 @@ export default async function VentasPage({
   const { cajero } = await searchParams;
   const effectiveUserId = isOwner ? cajero || undefined : session?.sub;
 
-  const [sales, users] = await Promise.all([
+  const [sales, users, shifts] = await Promise.all([
     prisma.sale.findMany({
       where: effectiveUserId ? { soldById: effectiveUserId } : undefined,
       orderBy: { createdAt: "desc" },
@@ -34,6 +34,15 @@ export default async function VentasPage({
           orderBy: { name: "asc" },
         })
       : Promise.resolve([]),
+    prisma.cashShift.findMany({
+      where: effectiveUserId ? { userId: effectiveUserId } : undefined,
+      orderBy: { openedAt: "desc" },
+      take: 15,
+      include: {
+        user: { select: { name: true } },
+        sales: { select: { totalCents: true, paymentMethod: true } },
+      },
+    }),
   ]);
 
   const todayTotal = sales
@@ -132,6 +141,76 @@ export default async function VentasPage({
           ))}
         </div>
       )}
+
+      <div>
+        <h2 className="mb-3 text-sm font-semibold text-stone-700">
+          Historial de apertura/cierre de caja
+        </h2>
+        {shifts.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-6 text-center text-sm text-stone-400">
+            Todavía no hay cajas registradas.
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+                  <th className="px-4 py-3">Cajero</th>
+                  <th className="px-4 py-3">Apertura</th>
+                  <th className="px-4 py-3">Cierre</th>
+                  <th className="px-4 py-3">Inicial</th>
+                  <th className="px-4 py-3">Contado</th>
+                  <th className="px-4 py-3">Diferencia</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {shifts.map((s) => {
+                  const cashSalesCents = s.sales
+                    .filter((sale) => sale.paymentMethod === "EFECTIVO")
+                    .reduce((sum, sale) => sum + sale.totalCents, 0);
+                  const expectedCents = s.openingCents + cashSalesCents;
+                  const diff =
+                    s.countedCents !== null ? s.countedCents - expectedCents : null;
+                  return (
+                    <tr key={s.id}>
+                      <td className="px-4 py-3 text-stone-700">{s.user.name}</td>
+                      <td className="px-4 py-3 tabular-nums text-stone-600">
+                        {formatDateTime(s.openedAt)}
+                      </td>
+                      <td className="px-4 py-3 tabular-nums text-stone-600">
+                        {s.closedAt ? (
+                          formatDateTime(s.closedAt)
+                        ) : (
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                            Abierta
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 tabular-nums text-stone-600">
+                        {formatMoney(s.openingCents)}
+                      </td>
+                      <td className="px-4 py-3 tabular-nums text-stone-600">
+                        {s.countedCents !== null ? formatMoney(s.countedCents) : "—"}
+                      </td>
+                      <td
+                        className={`px-4 py-3 tabular-nums font-semibold ${
+                          diff === null
+                            ? "text-stone-400"
+                            : diff === 0
+                            ? "text-emerald-700"
+                            : "text-red-600"
+                        }`}
+                      >
+                        {diff !== null ? formatMoney(diff) : "—"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

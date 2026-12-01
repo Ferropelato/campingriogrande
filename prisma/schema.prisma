@@ -29,6 +29,7 @@ model User {
   sales        Sale[]
   reservations Reservation[]
   expenses     Expense[]
+  cashShifts   CashShift[]
 }
 
 model Product {
@@ -58,6 +59,22 @@ model Sale {
   soldById      String
   soldBy        User          @relation(fields: [soldById], references: [id])
   items         SaleItem[]
+  cashShiftId   String?
+  cashShift     CashShift?    @relation(fields: [cashShiftId], references: [id])
+}
+
+model CashShift {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+  openingCents Int       @default(0)
+  countedCents Int?
+  notes        String?
+  openedAt     DateTime  @default(now())
+  closedAt     DateTime?
+  sales        Sale[]
+
+  @@index([userId, closedAt])
 }
 
 model SaleItem {

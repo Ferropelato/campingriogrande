@@ -1,11 +1,47 @@
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+import { getOpenShift } from "@/lib/caja";
 import { PosClient } from "./pos-client";
+import { OpenShiftForm } from "../caja/open-shift-form";
+import { CloseShiftBar } from "../caja/close-shift-bar";
 
 export default async function PosPage() {
-  const products = await prisma.product.findMany({
-    where: { active: true },
-    orderBy: { name: "asc" },
-  });
+  const session = await getSession();
+  if (!session) return null;
+
+  const [products, shift] = await Promise.all([
+    prisma.product.findMany({ where: { active: true }, orderBy: { name: "asc" } }),
+    getOpenShift(session.sub),
+  ]);
+
+  let shiftInfo:
+    | {
+        openedAt: string;
+        openingCents: number;
+        cashSalesCents: number;
+        otherSalesCents: number;
+        salesCount: number;
+        expectedCents: number;
+      }
+    | null = null;
+
+  if (shift) {
+    const sales = await prisma.sale.findMany({ where: { cashShiftId: shift.id } });
+    const cashSalesCents = sales
+      .filter((s) => s.paymentMethod === "EFECTIVO")
+      .reduce((sum, s) => sum + s.totalCents, 0);
+    const otherSalesCents = sales
+      .filter((s) => s.paymentMethod !== "EFECTIVO")
+      .reduce((sum, s) => sum + s.totalCents, 0);
+    shiftInfo = {
+      openedAt: shift.openedAt.toISOString(),
+      openingCents: shift.openingCents,
+      cashSalesCents,
+      otherSalesCents,
+      salesCount: sales.length,
+      expectedCents: shift.openingCents + cashSalesCents,
+    };
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -19,16 +55,20 @@ export default async function PosPage() {
         </p>
       </div>
 
-      <PosClient
-        products={products.map((p) => ({
-          id: p.id,
-          name: p.name,
-          barcode: p.barcode,
-          unit: p.unit,
-          priceCents: p.priceCents,
-          stock: p.stock,
-        }))}
-      />
+      {shiftInfo ? <CloseShiftBar {...shiftInfo} /> : <OpenShiftForm />}
+
+      {shiftInfo && (
+        <PosClient
+          products={products.map((p) => ({
+            id: p.id,
+            name: p.name,
+            barcode: p.barcode,
+            unit: p.unit,
+            priceCents: p.priceCents,
+            stock: p.stock,
+          }))}
+        />
+      )}
     </div>
   );
 }

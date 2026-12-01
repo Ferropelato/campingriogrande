@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { getOpenShift } from "@/lib/caja";
 import type { $Enums } from "@prisma/client";
 
 export type ChargeItem = { productId: string; quantity: number };
@@ -30,6 +31,11 @@ export async function charge(
   }
   if (items.length === 0) {
     return { ok: false, error: "No hay productos para cobrar." };
+  }
+
+  const shift = await getOpenShift(session.sub);
+  if (!shift) {
+    return { ok: false, error: "Abrí la caja antes de cobrar." };
   }
 
   try {
@@ -69,6 +75,7 @@ export async function charge(
           totalCents,
           paymentMethod,
           soldById: session.sub,
+          cashShiftId: shift.id,
           items: {
             create: lines.map((l) => ({
               productId: l.productId,
