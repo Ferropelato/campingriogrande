@@ -18,14 +18,16 @@ export function CloseShiftBar({
   openedAt,
   openingCents,
   cashSalesCents,
-  otherSalesCents,
+  cardSalesCents,
+  accountSalesCents,
   salesCount,
   expectedCents,
 }: {
   openedAt: string;
   openingCents: number;
   cashSalesCents: number;
-  otherSalesCents: number;
+  cardSalesCents: number;
+  accountSalesCents: number;
   salesCount: number;
   expectedCents: number;
 }) {
@@ -38,10 +40,16 @@ export function CloseShiftBar({
       <div className="text-sm text-emerald-900">
         <span className="font-semibold">Caja abierta</span> desde{" "}
         {formatHour(opened)} · Inicial {formatMoney(openingCents)} · {salesCount} venta
-        {salesCount === 1 ? "" : "s"} · Efectivo vendido {formatMoney(cashSalesCents)}
-        {otherSalesCents > 0 && (
-          <> · Otros medios {formatMoney(otherSalesCents)}</>
-        )}
+        {salesCount === 1 ? "" : "s"}
+        <br className="sm:hidden" />
+        <span className="text-emerald-800">
+          {" "}
+          · Efectivo {formatMoney(cashSalesCents)}
+          {cardSalesCents > 0 && <> · Tarjeta/QR {formatMoney(cardSalesCents)}</>}
+          {accountSalesCents > 0 && (
+            <> · A cuenta {formatMoney(accountSalesCents)}</>
+          )}
+        </span>
       </div>
 
       <details ref={detailsRef} className="relative">

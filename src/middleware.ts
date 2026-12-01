@@ -21,6 +21,7 @@ export async function middleware(req: NextRequest) {
     const ownerOnly =
       pathname.startsWith("/admin/finanzas") ||
       pathname.startsWith("/admin/usuarios") ||
+      pathname.startsWith("/admin/reportes") ||
       /^\/admin\/proveeduria\/productos\/[^/]+\/edit$/.test(pathname);
 
     if (ownerOnly && payload.role !== "DUENO") {

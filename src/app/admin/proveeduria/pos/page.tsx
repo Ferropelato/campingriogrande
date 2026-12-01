@@ -19,25 +19,31 @@ export default async function PosPage() {
         openedAt: string;
         openingCents: number;
         cashSalesCents: number;
-        otherSalesCents: number;
+        cardSalesCents: number;
+        accountSalesCents: number;
         salesCount: number;
         expectedCents: number;
       }
     | null = null;
 
+  function sumByMethod(
+    sales: { paymentMethod: string; totalCents: number }[],
+    method: string
+  ) {
+    return sales
+      .filter((s) => s.paymentMethod === method)
+      .reduce((sum, s) => sum + s.totalCents, 0);
+  }
+
   if (shift) {
     const sales = await prisma.sale.findMany({ where: { cashShiftId: shift.id } });
-    const cashSalesCents = sales
-      .filter((s) => s.paymentMethod === "EFECTIVO")
-      .reduce((sum, s) => sum + s.totalCents, 0);
-    const otherSalesCents = sales
-      .filter((s) => s.paymentMethod !== "EFECTIVO")
-      .reduce((sum, s) => sum + s.totalCents, 0);
+    const cashSalesCents = sumByMethod(sales, "EFECTIVO");
     shiftInfo = {
       openedAt: shift.openedAt.toISOString(),
       openingCents: shift.openingCents,
       cashSalesCents,
-      otherSalesCents,
+      cardSalesCents: sumByMethod(sales, "TARJETA_QR"),
+      accountSalesCents: sumByMethod(sales, "A_CUENTA"),
       salesCount: sales.length,
       expectedCents: shift.openingCents + cashSalesCents,
     };
@@ -66,6 +72,7 @@ export default async function PosPage() {
             unit: p.unit,
             priceCents: p.priceCents,
             stock: p.stock,
+            imageUrl: p.imageUrl,
           }))}
         />
       )}

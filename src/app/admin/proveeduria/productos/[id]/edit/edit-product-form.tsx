@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { updateProduct, type ProductFormState } from "../../actions";
+import { ImagePickerField } from "../../image-picker-field";
 
 const initialState: ProductFormState = {};
 
@@ -14,6 +15,7 @@ type Product = {
   price: string;
   stock: number;
   active: boolean;
+  imageUrl: string | null;
 };
 
 export function EditProductForm({ product }: { product: Product }) {
@@ -45,6 +47,8 @@ export function EditProductForm({ product }: { product: Product }) {
           defaultValue={String(product.stock)}
         />
       </div>
+
+      <ImagePickerField initialUrl={product.imageUrl} />
 
       <label className="flex items-center gap-2 text-sm font-medium text-stone-700">
         <input

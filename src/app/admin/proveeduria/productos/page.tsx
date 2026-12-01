@@ -94,8 +94,22 @@ export default async function ProductosPage({
               const chip = stockChip(p.stock);
               return (
                 <tr key={p.id} className={p.active ? "" : "opacity-50"}>
-                  <td className="px-4 py-3 font-medium text-stone-800">
-                    {p.name}
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                      {p.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- user-uploaded data URL, next/image can't optimize these
+                        <img
+                          src={p.imageUrl}
+                          alt={p.name}
+                          className="h-9 w-9 shrink-0 rounded-md object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-stone-100 text-sm">
+                          📦
+                        </div>
+                      )}
+                      <span className="font-medium text-stone-800">{p.name}</span>
+                    </div>
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-stone-500">
                     {p.barcode ?? "—"}

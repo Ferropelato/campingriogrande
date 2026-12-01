@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useRef, useEffect } from "react";
+import { useActionState, useRef, useEffect, useState } from "react";
 import { createProduct, type ProductFormState } from "./actions";
+import { ImagePickerField } from "./image-picker-field";
 
 const initialState: ProductFormState = {};
 
@@ -12,10 +13,12 @@ export function NewProductForm() {
   );
   const formRef = useRef<HTMLFormElement>(null);
   const wasPending = useRef(false);
+  const [imageKey, setImageKey] = useState(0);
 
   useEffect(() => {
     if (wasPending.current && !pending && !state.error) {
       formRef.current?.reset();
+      setImageKey((k) => k + 1);
     }
     wasPending.current = pending;
   }, [pending, state]);
@@ -31,6 +34,9 @@ export function NewProductForm() {
       <Field label="Unidad" name="unit" defaultValue="unidad" />
       <Field label="Precio ($)" name="price" required />
       <Field label="Stock inicial" name="stock" type="number" defaultValue="0" />
+      <div className="sm:col-span-6">
+        <ImagePickerField key={imageKey} />
+      </div>
 
       <div className="flex items-end sm:col-span-6">
         <button

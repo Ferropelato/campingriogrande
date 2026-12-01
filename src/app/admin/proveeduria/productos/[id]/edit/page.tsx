@@ -36,6 +36,7 @@ export default async function EditProductPage({
           price: (product.priceCents / 100).toString(),
           stock: product.stock,
           active: product.active,
+          imageUrl: product.imageUrl,
         }}
       />
 

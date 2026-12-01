@@ -14,6 +14,16 @@ function parsePriceToCents(raw: string): number | null {
   return Math.round(value * 100);
 }
 
+const MAX_IMAGE_LENGTH = 600_000;
+
+function parseImage(raw: FormDataEntryValue | null): string | null | undefined {
+  const value = String(raw ?? "").trim();
+  if (!value) return null;
+  if (!value.startsWith("data:image/")) return undefined;
+  if (value.length > MAX_IMAGE_LENGTH) return undefined;
+  return value;
+}
+
 export async function createProduct(
   _prev: ProductFormState,
   formData: FormData
@@ -26,11 +36,15 @@ export async function createProduct(
   const unit = String(formData.get("unit") ?? "unidad").trim() || "unidad";
   const priceCents = parsePriceToCents(String(formData.get("price") ?? ""));
   const stock = Number(formData.get("stock") ?? 0);
+  const imageUrl = parseImage(formData.get("image"));
 
   if (!name) return { error: "El nombre es obligatorio." };
   if (priceCents === null) return { error: "El precio no es válido." };
   if (!Number.isFinite(stock) || stock < 0) {
     return { error: "El stock no es válido." };
+  }
+  if (imageUrl === undefined) {
+    return { error: "La foto no es válida o es demasiado grande." };
   }
 
   let created;
@@ -42,6 +56,7 @@ export async function createProduct(
         unit,
         priceCents,
         stock: Math.round(stock),
+        imageUrl,
       },
     });
   } catch {
@@ -79,12 +94,16 @@ export async function updateProduct(
   const priceCents = parsePriceToCents(String(formData.get("price") ?? ""));
   const stock = Number(formData.get("stock") ?? 0);
   const active = formData.get("active") === "on";
+  const imageUrl = parseImage(formData.get("image"));
 
   if (!id) return { error: "Producto inválido." };
   if (!name) return { error: "El nombre es obligatorio." };
   if (priceCents === null) return { error: "El precio no es válido." };
   if (!Number.isFinite(stock) || stock < 0) {
     return { error: "El stock no es válido." };
+  }
+  if (imageUrl === undefined) {
+    return { error: "La foto no es válida o es demasiado grande." };
   }
 
   const before = await prisma.product.findUnique({ where: { id } });
@@ -100,6 +119,7 @@ export async function updateProduct(
         priceCents,
         stock: Math.round(stock),
         active,
+        imageUrl,
       },
     });
   } catch {
@@ -119,6 +139,7 @@ export async function updateProduct(
     changes.push(active ? "reactivado" : "desactivado");
   }
   if (before.name !== name) changes.push(`nombre → "${name}"`);
+  if (before.imageUrl !== imageUrl) changes.push(imageUrl ? "foto actualizada" : "foto eliminada");
   if (changes.length > 0) {
     await prisma.productAudit.create({
       data: {

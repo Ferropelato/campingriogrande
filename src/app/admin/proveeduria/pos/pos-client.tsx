@@ -13,6 +13,7 @@ type Product = {
   unit: string;
   priceCents: number;
   stock: number;
+  imageUrl: string | null;
 };
 
 const PAYMENT_LABEL: Record<$Enums.PaymentMethod, string> = {
@@ -137,19 +138,6 @@ export function PosClient({ products }: { products: Product[] }) {
           </button>
         </div>
 
-        <div className="mb-4 flex flex-wrap gap-1.5">
-          {products.slice(0, 8).map((p) => (
-            <button
-              key={p.id}
-              onClick={() => addToCart(p)}
-              className="rounded-md border border-dashed border-stone-300 bg-stone-50 px-2 py-1 text-xs text-stone-500 hover:border-emerald-600 hover:text-emerald-700"
-              title={p.barcode ?? undefined}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
-
         <div className="mb-3 flex max-h-80 flex-col divide-y divide-stone-100 overflow-auto">
           {lines.length === 0 && (
             <p className="py-8 text-center text-sm text-stone-400">
@@ -222,33 +210,52 @@ export function PosClient({ products }: { products: Product[] }) {
 
       <div className="rounded-2xl border border-stone-200 bg-white p-5">
         <h2 className="mb-3 font-semibold text-stone-800">Catálogo disponible</h2>
-        <div className="flex max-h-[32rem] flex-col divide-y divide-stone-100 overflow-auto">
-          {products.map((p) => (
-            <div key={p.id} className="flex items-center justify-between py-2 text-sm">
-              <div className="min-w-0">
-                <p className="truncate text-stone-700">{p.name}</p>
-                <p className="font-mono text-xs text-stone-400">
-                  {p.barcode ?? "sin código"}
+        <div className="grid max-h-[32rem] grid-cols-2 gap-2.5 overflow-auto sm:grid-cols-3">
+          {products.map((p) => {
+            const outOfStock = p.stock <= 0;
+            return (
+              <button
+                key={p.id}
+                onClick={() => addToCart(p)}
+                disabled={outOfStock}
+                className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition ${
+                  outOfStock
+                    ? "cursor-not-allowed border-stone-100 bg-stone-50 opacity-50"
+                    : "border-stone-200 hover:border-emerald-600 hover:bg-emerald-50 active:scale-95"
+                }`}
+              >
+                {p.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- user-uploaded data URL, next/image can't optimize these
+                  <img
+                    src={p.imageUrl}
+                    alt={p.name}
+                    className="h-16 w-16 rounded-lg object-cover"
+                  />
+                ) : (
+                  <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-stone-100 text-2xl">
+                    📦
+                  </div>
+                )}
+                <p className="line-clamp-2 text-xs font-medium leading-tight text-stone-700">
+                  {p.name}
                 </p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="font-semibold tabular-nums">
+                <p className="text-sm font-semibold tabular-nums text-stone-900">
                   {formatMoney(p.priceCents)}
                 </p>
                 <p
-                  className={`text-xs ${
-                    p.stock <= 0
+                  className={`text-[11px] ${
+                    outOfStock
                       ? "text-red-600"
                       : p.stock <= 10
                       ? "text-amber-600"
                       : "text-stone-400"
                   }`}
                 >
-                  {p.stock} {p.unit}
+                  {outOfStock ? "Sin stock" : `${p.stock} ${p.unit}`}
                 </p>
-              </div>
-            </div>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
 
