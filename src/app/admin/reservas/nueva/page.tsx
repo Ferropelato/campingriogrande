@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { NewReservationForm } from "./new-reservation-form";
+import { NewReservationForm } from "../new-reservation-form";
 
 const collator = new Intl.Collator("es-AR", { numeric: true });
 

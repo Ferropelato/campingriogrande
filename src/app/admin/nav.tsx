@@ -14,7 +14,13 @@ const LINKS = [
   { href: "/admin/usuarios", label: "Usuarios", roles: ["DUENO"] },
 ];
 
-export function AdminNav({ role }: { role: $Enums.Role }) {
+export function AdminNav({
+  role,
+  badges,
+}: {
+  role: $Enums.Role;
+  badges?: Record<string, number>;
+}) {
   const pathname = usePathname();
   const links = LINKS.filter((link) => link.roles.includes(role));
 
@@ -24,17 +30,23 @@ export function AdminNav({ role }: { role: $Enums.Role }) {
         const active = link.exact
           ? pathname === link.href
           : pathname.startsWith(link.href);
+        const badge = badges?.[link.href] ?? 0;
         return (
           <Link
             key={link.href}
             href={link.href}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
+            className={`relative rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
               active
                 ? "bg-stone-900 text-white"
                 : "text-stone-600 hover:bg-stone-100"
             }`}
           >
             {link.label}
+            {badge > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
+                {badge > 9 ? "9+" : badge}
+              </span>
+            )}
           </Link>
         );
       })}

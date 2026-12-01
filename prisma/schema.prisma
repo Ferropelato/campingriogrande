@@ -30,19 +30,34 @@ model User {
   reservations Reservation[]
   expenses     Expense[]
   cashShifts   CashShift[]
+  productAudits ProductAudit[]
 }
 
 model Product {
-  id         String     @id @default(cuid())
+  id         String         @id @default(cuid())
   name       String
-  barcode    String?    @unique
-  unit       String     @default("unidad")
+  barcode    String?        @unique
+  unit       String         @default("unidad")
   priceCents Int
-  stock      Int        @default(0)
-  active     Boolean    @default(true)
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  stock      Int            @default(0)
+  active     Boolean        @default(true)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
   saleItems  SaleItem[]
+  audits     ProductAudit[]
+}
+
+model ProductAudit {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  details   String
+  createdAt DateTime @default(now())
+
+  @@index([productId, createdAt])
 }
 
 enum PaymentMethod {

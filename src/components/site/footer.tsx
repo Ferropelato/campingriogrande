@@ -1,6 +1,15 @@
 import Link from "next/link";
+import { getLang } from "@/lib/i18n";
 
-export function SiteFooter() {
+const T = {
+  es: { access: "Acceso interno" },
+  en: { access: "Staff login" },
+};
+
+export async function SiteFooter() {
+  const lang = await getLang();
+  const t = T[lang];
+
   return (
     <footer className="bg-stone-900 px-5 py-5 text-center text-sm text-stone-400">
       <p>
@@ -11,7 +20,7 @@ export function SiteFooter() {
         href="/login"
         className="mt-1 inline-block text-xs text-stone-500 hover:text-stone-300 hover:underline"
       >
-        Acceso interno
+        {t.access}
       </Link>
     </footer>
   );

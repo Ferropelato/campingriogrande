@@ -54,6 +54,60 @@ export async function checkAvailability(
   return { results };
 }
 
+export type DayAvailability = {
+  date: string;
+  byType: Record<string, { free: number; total: number }>;
+};
+
+const OVERVIEW_DAYS = 45;
+
+export async function getAvailabilityOverview(): Promise<DayAvailability[]> {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const horizon = new Date(today);
+  horizon.setDate(horizon.getDate() + OVERVIEW_DAYS);
+
+  const lodgings = await prisma.lodging.findMany({
+    where: { active: true },
+    select: {
+      id: true,
+      type: true,
+      reservations: {
+        where: {
+          status: { not: "CANCELADA" },
+          checkIn: { lt: horizon },
+          checkOut: { gt: today },
+        },
+        select: { checkIn: true, checkOut: true },
+      },
+    },
+  });
+
+  const totalsByType: Record<string, number> = {};
+  for (const l of lodgings) {
+    totalsByType[l.type] = (totalsByType[l.type] ?? 0) + 1;
+  }
+
+  const days: DayAvailability[] = [];
+  for (let i = 0; i < OVERVIEW_DAYS; i++) {
+    const day = new Date(today);
+    day.setDate(day.getDate() + i);
+    const byType: Record<string, { free: number; total: number }> = {};
+    for (const type of Object.keys(totalsByType)) {
+      byType[type] = { free: 0, total: totalsByType[type] };
+    }
+    for (const l of lodgings) {
+      const occupied = l.reservations.some(
+        (r) => r.checkIn <= day && r.checkOut > day
+      );
+      if (!occupied) byType[l.type].free += 1;
+    }
+    days.push({ date: day.toISOString(), byType });
+  }
+
+  return days;
+}
+
 export type BookingRequestState = { error?: string; ok?: boolean };
 
 export async function requestReservation(

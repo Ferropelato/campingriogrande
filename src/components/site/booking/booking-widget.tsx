@@ -1,22 +1,84 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import {
   checkAvailability,
   requestReservation,
   type LodgingAvailability,
   type BookingRequestState,
 } from "./actions";
+import { AvailabilityPreview } from "./availability-preview";
+import type { Lang } from "@/lib/i18n";
 
-const TYPE_LABEL: Record<string, string> = {
-  PARCELA: "Parcela",
-  CABANA: "Cabaña",
-  DORMI: "Dormi",
+const TYPE_LABEL: Record<Lang, Record<string, string>> = {
+  es: { PARCELA: "Parcela", CABANA: "Cabaña", DORMI: "Dormi" },
+  en: { PARCELA: "Tent site", CABANA: "Cabin", DORMI: "Dorm" },
+};
+
+const T = {
+  es: {
+    heading: "Consultá disponibilidad",
+    subheading:
+      "Elegí tus fechas y vas a ver qué parcelas, cabañas o dormis están libres.",
+    checkIn: "Check-in",
+    checkOut: "Check-out",
+    guests: "Huéspedes",
+    searching: "Buscando…",
+    search: "Ver disponibilidad",
+    upTo: "hasta",
+    people: "personas",
+    free: "Libre",
+    occupied: "Ocupado",
+    booking: "Reservando",
+    from: "del",
+    to: "al",
+    yourName: "Tu nombre",
+    contact: "WhatsApp o email",
+    comments: "Comentarios (opcional)",
+    sending: "Enviando…",
+    send: "Enviar solicitud de reserva",
+    disclaimer:
+      "Esto no confirma la reserva automáticamente: el camping te contacta para coordinar la seña y confirmarla.",
+    thanksTitle: "¡Recibimos tu solicitud!",
+    thanksBody:
+      "Te vamos a confirmar la disponibilidad real y cómo seguir con la seña por WhatsApp a la brevedad. Todavía no es una reserva confirmada.",
+    locale: "es-AR",
+  },
+  en: {
+    heading: "Check availability",
+    subheading:
+      "Pick your dates and see which tent sites, cabins or dorms are free.",
+    checkIn: "Check-in",
+    checkOut: "Check-out",
+    guests: "Guests",
+    searching: "Searching…",
+    search: "See availability",
+    upTo: "up to",
+    people: "people",
+    free: "Free",
+    occupied: "Occupied",
+    booking: "Booking",
+    from: "from",
+    to: "to",
+    yourName: "Your name",
+    contact: "WhatsApp or email",
+    comments: "Comments (optional)",
+    sending: "Sending…",
+    send: "Send booking request",
+    disclaimer:
+      "This does not confirm the booking automatically: the campground will contact you to arrange the deposit and confirm it.",
+    thanksTitle: "We got your request!",
+    thanksBody:
+      "We'll confirm real availability and how to proceed with the deposit over WhatsApp shortly. This is not a confirmed booking yet.",
+    locale: "en-US",
+  },
 };
 
 const initialRequestState: BookingRequestState = {};
 
-export function BookingWidget() {
+export function BookingWidget({ lang = "es" }: { lang?: Lang }) {
+  const t = T[lang];
+  const typeLabel = TYPE_LABEL[lang];
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState("2");
@@ -29,6 +91,15 @@ export function BookingWidget() {
     requestReservation,
     initialRequestState
   );
+  const dateFieldsRef = useRef<HTMLDivElement>(null);
+
+  function handlePickDate(dateISO: string) {
+    setCheckIn(dateISO);
+    const nextDay = new Date(dateISO + "T12:00:00");
+    nextDay.setDate(nextDay.getDate() + 1);
+    setCheckOut(nextDay.toISOString().slice(0, 10));
+    dateFieldsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   function handleSearch() {
     setSearchError(null);
@@ -49,28 +120,23 @@ export function BookingWidget() {
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
         <p className="text-2xl">✅</p>
         <h3 className="mt-2 font-serif text-xl font-semibold text-emerald-900">
-          ¡Recibimos tu solicitud!
+          {t.thanksTitle}
         </h3>
-        <p className="mt-2 text-sm text-emerald-800">
-          Te vamos a confirmar la disponibilidad real y cómo seguir con la
-          seña por WhatsApp a la brevedad. Todavía no es una reserva
-          confirmada.
-        </p>
+        <p className="mt-2 text-sm text-emerald-800">{t.thanksBody}</p>
       </div>
     );
   }
 
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-6">
-      <h3 className="font-semibold text-stone-800">Consultá disponibilidad</h3>
-      <p className="mt-1 text-sm text-stone-500">
-        Elegí tus fechas y vas a ver qué parcelas, cabañas o dormis están
-        libres.
-      </p>
+      <h3 className="font-semibold text-stone-800">{t.heading}</h3>
+      <p className="mt-1 text-sm text-stone-500">{t.subheading}</p>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <AvailabilityPreview lang={lang} onPickDate={handlePickDate} />
+
+      <div ref={dateFieldsRef} className="mt-4 grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-xs font-semibold text-stone-600">
-          Check-in
+          {t.checkIn}
           <input
             type="date"
             value={checkIn}
@@ -79,7 +145,7 @@ export function BookingWidget() {
           />
         </label>
         <label className="flex flex-col gap-1 text-xs font-semibold text-stone-600">
-          Check-out
+          {t.checkOut}
           <input
             type="date"
             value={checkOut}
@@ -88,7 +154,7 @@ export function BookingWidget() {
           />
         </label>
         <label className="flex flex-col gap-1 text-xs font-semibold text-stone-600">
-          Huéspedes
+          {t.guests}
           <input
             type="number"
             min={1}
@@ -104,7 +170,7 @@ export function BookingWidget() {
         disabled={pending || !checkIn || !checkOut}
         className="mt-4 w-full rounded-lg bg-emerald-700 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 sm:w-auto sm:px-6"
       >
-        {pending ? "Buscando…" : "Ver disponibilidad"}
+        {pending ? t.searching : t.search}
       </button>
 
       {searchError && (
@@ -133,7 +199,7 @@ export function BookingWidget() {
                   {r.name}
                 </span>
                 <span className="text-xs text-stone-400">
-                  {TYPE_LABEL[r.type] ?? r.type} · hasta {r.capacity} personas
+                  {typeLabel[r.type] ?? r.type} · {t.upTo} {r.capacity} {t.people}
                 </span>
               </span>
               <span
@@ -143,7 +209,7 @@ export function BookingWidget() {
                     : "bg-stone-200 text-stone-500"
                 }`}
               >
-                {r.available ? "Libre" : "Ocupado"}
+                {r.available ? t.free : t.occupied}
               </span>
             </button>
           ))}
@@ -160,13 +226,13 @@ export function BookingWidget() {
           <input type="hidden" name="checkOut" value={checkOut} />
           <input type="hidden" name="guests" value={guests} />
           <p className="text-sm text-stone-600">
-            Reservando <strong>{selected.name}</strong> del{" "}
-            {new Date(checkIn + "T12:00:00").toLocaleDateString("es-AR")} al{" "}
-            {new Date(checkOut + "T12:00:00").toLocaleDateString("es-AR")}.
+            {t.booking} <strong>{selected.name}</strong> {t.from}{" "}
+            {new Date(checkIn + "T12:00:00").toLocaleDateString(t.locale)} {t.to}{" "}
+            {new Date(checkOut + "T12:00:00").toLocaleDateString(t.locale)}.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-xs font-semibold text-stone-600">
-              Tu nombre
+              {t.yourName}
               <input
                 name="guestName"
                 required
@@ -174,7 +240,7 @@ export function BookingWidget() {
               />
             </label>
             <label className="flex flex-col gap-1 text-xs font-semibold text-stone-600">
-              WhatsApp o email
+              {t.contact}
               <input
                 name="contact"
                 required
@@ -183,7 +249,7 @@ export function BookingWidget() {
             </label>
           </div>
           <label className="flex flex-col gap-1 text-xs font-semibold text-stone-600">
-            Comentarios (opcional)
+            {t.comments}
             <textarea
               name="notes"
               rows={2}
@@ -200,12 +266,9 @@ export function BookingWidget() {
             disabled={requestPending}
             className="rounded-lg bg-orange-700 py-2.5 text-sm font-semibold text-white hover:bg-orange-800 disabled:opacity-60"
           >
-            {requestPending ? "Enviando…" : "Enviar solicitud de reserva"}
+            {requestPending ? t.sending : t.send}
           </button>
-          <p className="text-xs text-stone-400">
-            Esto no confirma la reserva automáticamente: el camping te
-            contacta para coordinar la seña y confirmarla.
-          </p>
+          <p className="text-xs text-stone-400">{t.disclaimer}</p>
         </form>
       )}
     </div>

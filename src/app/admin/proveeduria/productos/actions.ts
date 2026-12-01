@@ -33,8 +33,9 @@ export async function createProduct(
     return { error: "El stock no es válido." };
   }
 
+  let created;
   try {
-    await prisma.product.create({
+    created = await prisma.product.create({
       data: {
         name,
         barcode: barcode || null,
@@ -46,6 +47,17 @@ export async function createProduct(
   } catch {
     return { error: "Ya existe un producto con ese código de barras." };
   }
+
+  await prisma.productAudit.create({
+    data: {
+      productId: created.id,
+      userId: session.sub,
+      action: "CREAR",
+      details: `Producto creado con stock inicial ${Math.round(stock)} y precio ${(
+        priceCents / 100
+      ).toFixed(2)}.`,
+    },
+  });
 
   revalidatePath("/admin/proveeduria/productos");
   return {};
@@ -75,6 +87,9 @@ export async function updateProduct(
     return { error: "El stock no es válido." };
   }
 
+  const before = await prisma.product.findUnique({ where: { id } });
+  if (!before) return { error: "Producto inválido." };
+
   try {
     await prisma.product.update({
       where: { id },
@@ -89,6 +104,30 @@ export async function updateProduct(
     });
   } catch {
     return { error: "Ya existe un producto con ese código de barras." };
+  }
+
+  const changes: string[] = [];
+  if (before.priceCents !== priceCents) {
+    changes.push(
+      `precio ${(before.priceCents / 100).toFixed(2)} → ${(priceCents / 100).toFixed(2)}`
+    );
+  }
+  if (before.stock !== Math.round(stock)) {
+    changes.push(`stock ${before.stock} → ${Math.round(stock)}`);
+  }
+  if (before.active !== active) {
+    changes.push(active ? "reactivado" : "desactivado");
+  }
+  if (before.name !== name) changes.push(`nombre → "${name}"`);
+  if (changes.length > 0) {
+    await prisma.productAudit.create({
+      data: {
+        productId: id,
+        userId: session.sub,
+        action: "EDITAR",
+        details: changes.join(", "),
+      },
+    });
   }
 
   revalidatePath("/admin/proveeduria/productos");
@@ -115,6 +154,15 @@ export async function addStock(
   await prisma.product.update({
     where: { id: productId },
     data: { stock: { increment: Math.round(amount) } },
+  });
+
+  await prisma.productAudit.create({
+    data: {
+      productId,
+      userId: session.sub,
+      action: "SUMAR_STOCK",
+      details: `+${Math.round(amount)} de stock.`,
+    },
   });
 
   revalidatePath("/admin/proveeduria/productos");

@@ -65,6 +65,34 @@ export default async function ReservasPage() {
         </Link>
       </div>
 
+      <form
+        className="flex flex-wrap items-end gap-2 rounded-xl border border-stone-200 bg-white p-3"
+        action="/admin/reservas/export"
+      >
+        <label className="flex flex-col gap-1 text-xs font-semibold text-stone-600">
+          Desde
+          <input
+            type="date"
+            name="from"
+            className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm font-normal text-stone-900 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-stone-600">
+          Hasta
+          <input
+            type="date"
+            name="to"
+            className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm font-normal text-stone-900 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+          />
+        </label>
+        <button
+          type="submit"
+          className="rounded-lg bg-stone-900 px-3 py-2 text-xs font-semibold text-white hover:bg-stone-800"
+        >
+          Descargar CSV
+        </button>
+      </form>
+
       <OccupancyCalendar
         todayISO={today.toISOString()}
         lodgings={lodgings.map((l) => ({
@@ -129,6 +157,12 @@ export default async function ReservasPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
+                      <Link
+                        href={`/admin/reservas/${r.id}/editar`}
+                        className="rounded-md border border-stone-300 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-stone-100"
+                      >
+                        Editar
+                      </Link>
                       {r.status === "PENDIENTE" && (
                         <StatusButton id={r.id} status="SENIADA" label="Marcar seña" />
                       )}

@@ -26,6 +26,11 @@ export default async function AdminLayout({
     redirect("/login");
   }
 
+  const [pendingWebCount, lowStockCount] = await Promise.all([
+    prisma.reservation.count({ where: { status: "PENDIENTE", source: "WEB" } }),
+    prisma.product.count({ where: { active: true, stock: { lte: 10 } } }),
+  ]);
+
   return (
     <div className="min-h-screen bg-stone-50">
       <header className="border-b border-stone-200 bg-white">
@@ -45,7 +50,13 @@ export default async function AdminLayout({
           </div>
 
           <div className="flex-1">
-            <AdminNav role={user.role} />
+            <AdminNav
+              role={user.role}
+              badges={{
+                "/admin/reservas": pendingWebCount,
+                "/admin/proveeduria/productos": lowStockCount,
+              }}
+            />
           </div>
 
           <div className="flex items-center gap-3">
