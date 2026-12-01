@@ -8,6 +8,7 @@ import {
   type BookingRequestState,
 } from "./actions";
 import { AvailabilityPreview } from "./availability-preview";
+import { AvailabilityAlertForm } from "./availability-alert-form";
 import type { Lang } from "@/lib/i18n";
 
 const TYPE_LABEL: Record<Lang, Record<string, string>> = {
@@ -214,6 +215,15 @@ export function BookingWidget({ lang = "es" }: { lang?: Lang }) {
             </button>
           ))}
         </div>
+      )}
+
+      {results && results.length > 0 && results.every((r) => !r.available) && (
+        <AvailabilityAlertForm
+          lang={lang}
+          checkIn={checkIn}
+          checkOut={checkOut}
+          guests={guests}
+        />
       )}
 
       {selected && (

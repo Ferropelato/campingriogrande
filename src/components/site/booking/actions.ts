@@ -159,3 +159,47 @@ export async function requestReservation(
   revalidatePath("/admin");
   return { ok: true };
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export type AlertFormState = { error?: string; ok?: boolean };
+
+export async function createAvailabilityAlert(
+  _prev: AlertFormState,
+  formData: FormData
+): Promise<AlertFormState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  const lodgingTypeRaw = String(formData.get("lodgingType") ?? "");
+  const guests = Number(formData.get("guests") ?? 1);
+  const checkIn = parseDate(String(formData.get("checkIn") ?? ""));
+  const checkOut = parseDate(String(formData.get("checkOut") ?? ""));
+
+  if (!EMAIL_RE.test(email)) return { error: "Dejanos un email válido." };
+  if (!checkIn || !checkOut) return { error: "Las fechas no son válidas." };
+  if (checkOut <= checkIn) {
+    return { error: "El check-out debe ser posterior al check-in." };
+  }
+  if (!Number.isFinite(guests) || guests < 1) {
+    return { error: "La cantidad de huéspedes no es válida." };
+  }
+
+  const lodgingType =
+    lodgingTypeRaw === "PARCELA" || lodgingTypeRaw === "CABANA" || lodgingTypeRaw === "DORMI"
+      ? lodgingTypeRaw
+      : null;
+
+  await prisma.availabilityAlert.create({
+    data: {
+      email,
+      name: name || null,
+      lodgingType,
+      checkIn,
+      checkOut,
+      guests: Math.round(guests),
+    },
+  });
+
+  revalidatePath("/admin/reservas");
+  return { ok: true };
+}

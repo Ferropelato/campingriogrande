@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession, destroySession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { hasAvailability } from "@/lib/availability";
 import { AdminNav } from "./nav";
 import { logout } from "./actions";
 
@@ -26,10 +27,19 @@ export default async function AdminLayout({
     redirect("/login");
   }
 
-  const [pendingWebCount, lowStockCount] = await Promise.all([
+  const [pendingWebCount, lowStockCount, pendingAlerts] = await Promise.all([
     prisma.reservation.count({ where: { status: "PENDIENTE", source: "WEB" } }),
     prisma.product.count({ where: { active: true, stock: { lte: 10 } } }),
+    prisma.availabilityAlert.findMany({
+      where: { notifiedAt: null },
+      select: { lodgingType: true, checkIn: true, checkOut: true },
+    }),
   ]);
+
+  const readyAlertsFlags = await Promise.all(
+    pendingAlerts.map((a) => hasAvailability(a.lodgingType, a.checkIn, a.checkOut))
+  );
+  const readyAlertsCount = readyAlertsFlags.filter(Boolean).length;
 
   return (
     <div className="min-h-screen bg-stone-50">
@@ -53,7 +63,7 @@ export default async function AdminLayout({
             <AdminNav
               role={user.role}
               badges={{
-                "/admin/reservas": pendingWebCount,
+                "/admin/reservas": pendingWebCount + readyAlertsCount,
                 "/admin/proveeduria/productos": lowStockCount,
               }}
             />

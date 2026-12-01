@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/lib/money";
 import { updateReservationStatus } from "./actions";
 import { OccupancyCalendar } from "./occupancy-calendar";
+import { AlertsSection } from "./alerts-section";
 import type { $Enums } from "@prisma/client";
 
 const STATUS_LABEL: Record<$Enums.ReservationStatus, { label: string; className: string }> = {
@@ -64,6 +65,8 @@ export default async function ReservasPage() {
           + Nueva reserva
         </Link>
       </div>
+
+      <AlertsSection />
 
       <form
         className="flex flex-wrap items-end gap-2 rounded-xl border border-stone-200 bg-white p-3"

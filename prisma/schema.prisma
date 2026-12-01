@@ -118,6 +118,21 @@ model Lodging {
   reservations Reservation[]
 }
 
+model AvailabilityAlert {
+  id          String       @id @default(cuid())
+  email       String
+  name        String?
+  lodgingType LodgingType?
+  checkIn     DateTime
+  checkOut    DateTime
+  guests      Int          @default(1)
+  notes       String?
+  notifiedAt  DateTime?
+  createdAt   DateTime     @default(now())
+
+  @@index([notifiedAt, checkIn, checkOut])
+}
+
 enum ReservationStatus {
   PENDIENTE
   SENIADA

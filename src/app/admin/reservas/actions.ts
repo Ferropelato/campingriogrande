@@ -138,3 +138,20 @@ export async function updateReservationStatus(
   revalidatePath("/admin/reservas");
   revalidatePath("/admin");
 }
+
+export async function markAlertNotified(id: string) {
+  const session = await getSession();
+  if (!session) return;
+  await prisma.availabilityAlert.update({
+    where: { id },
+    data: { notifiedAt: new Date() },
+  });
+  revalidatePath("/admin/reservas");
+}
+
+export async function dismissAlert(id: string) {
+  const session = await getSession();
+  if (!session) return;
+  await prisma.availabilityAlert.delete({ where: { id } });
+  revalidatePath("/admin/reservas");
+}
