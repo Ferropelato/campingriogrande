@@ -10,7 +10,8 @@ const TYPE_LABEL: Record<Lang, Record<string, string>> = {
 };
 
 const TYPE_ORDER = ["PARCELA", "CABANA", "DORMI"];
-const WEEKEND_DAYS = [0, 6];
+// Monday-first weekday order (matches the weekday labels below)
+const WEEKEND_DAYS = [5, 6];
 
 const T = {
   es: {
@@ -20,7 +21,7 @@ const T = {
     free: "libres",
     good: "Buena disponibilidad",
     few: "Pocos lugares",
-    weekdays: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+    weekdays: ["L", "M", "X", "J", "V", "S", "D"],
   },
   en: {
     heading: "Availability",
@@ -29,9 +30,13 @@ const T = {
     free: "free",
     good: "Good availability",
     few: "Few spots left",
-    weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    weekdays: ["M", "T", "W", "T", "F", "S", "S"],
   },
 };
+
+function mondayFirst(jsWeekday: number) {
+  return (jsWeekday + 6) % 7;
+}
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -105,7 +110,7 @@ export function AvailabilityPreview({
   const selectedMonth = months[Math.min(monthOffset, months.length - 1)];
 
   const firstDate = new Date(selectedMonth.days[0].date);
-  const firstWeekday = firstDate.getDay();
+  const firstWeekday = mondayFirst(firstDate.getDay());
 
   const cells: Array<DayAvailability | null> = [
     ...Array.from({ length: firstWeekday }, () => null),
@@ -114,16 +119,16 @@ export function AvailabilityPreview({
   while (cells.length % 7 !== 0) cells.push(null);
 
   return (
-    <div className="mb-5 rounded-xl border border-stone-200 bg-stone-50 p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div className="mb-5 max-w-[300px] rounded-xl border border-stone-200 bg-stone-50 p-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
         <h4 className="text-sm font-semibold text-stone-700">{t.heading}</h4>
-        <div className="flex gap-1.5">
+        <div className="flex gap-1">
           {types.map((ty) => (
             <button
               key={ty}
               type="button"
               onClick={() => setActiveType(ty)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${
                 activeType === ty
                   ? "bg-stone-900 text-white"
                   : "border border-stone-300 text-stone-600 hover:bg-stone-100"
@@ -135,35 +140,33 @@ export function AvailabilityPreview({
         </div>
       </div>
 
-      {months.length > 1 && (
-        <div className="mb-2 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => setMonthOffset((o) => Math.max(0, o - 1))}
-            disabled={monthOffset === 0}
-            className="rounded-lg border border-stone-300 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            ←
-          </button>
-          <span className="text-xs font-semibold text-stone-600">
-            {monthLabel(firstDate, lang)}
-          </span>
-          <button
-            type="button"
-            onClick={() => setMonthOffset((o) => Math.min(months.length - 1, o + 1))}
-            disabled={monthOffset === months.length - 1}
-            className="rounded-lg border border-stone-300 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            →
-          </button>
-        </div>
-      )}
+      <div className="mb-1 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => setMonthOffset((o) => Math.max(0, o - 1))}
+          disabled={monthOffset === 0}
+          className="rounded-md px-1.5 py-0.5 text-xs font-semibold text-stone-500 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-30"
+        >
+          ←
+        </button>
+        <span className="text-xs font-semibold text-stone-600">
+          {monthLabel(firstDate, lang)}
+        </span>
+        <button
+          type="button"
+          onClick={() => setMonthOffset((o) => Math.min(months.length - 1, o + 1))}
+          disabled={monthOffset === months.length - 1}
+          className="rounded-md px-1.5 py-0.5 text-xs font-semibold text-stone-500 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-30"
+        >
+          →
+        </button>
+      </div>
 
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-0.5">
         {t.weekdays.map((label, i) => (
           <div
-            key={label}
-            className={`pb-1 text-center text-[10px] font-semibold ${
+            key={`${label}-${i}`}
+            className={`pb-0.5 text-center text-[10px] font-semibold ${
               WEEKEND_DAYS.includes(i) ? "text-emerald-700" : "text-stone-400"
             }`}
           >
@@ -173,7 +176,7 @@ export function AvailabilityPreview({
         {cells.map((d, i) => {
           if (!d) return <div key={i} />;
           const date = new Date(d.date);
-          const weekday = date.getDay();
+          const weekday = mondayFirst(date.getDay());
           const isWeekend = WEEKEND_DAYS.includes(weekday);
           const info = d.byType[activeType];
           const free = info?.free ?? 0;
@@ -199,26 +202,26 @@ export function AvailabilityPreview({
                   ? t.full
                   : `${free} ${t.of} ${total} ${typeLabel[activeType] ?? activeType} ${t.free}`
               }
-              className={`flex aspect-square flex-col items-center justify-center rounded-lg text-xs transition ${colorClass} ${
+              className={`flex h-9 flex-col items-center justify-center rounded-md leading-none transition ${colorClass} ${
                 full ? "cursor-not-allowed opacity-60" : "hover:ring-2 hover:ring-emerald-600"
               } ${isToday ? "ring-2 ring-stone-400" : ""}`}
             >
-              <span className="font-semibold leading-tight">{date.getDate()}</span>
-              <span className="leading-none text-[10px]">{full ? "—" : free}</span>
+              <span className="text-xs font-semibold">{date.getDate()}</span>
+              <span className="text-[9px]">{full ? "—" : free}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-3 text-xs text-stone-500">
-        <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-emerald-100" /> {t.good}
+      <div className="mt-2 flex flex-wrap gap-2 text-[10px] text-stone-500">
+        <span className="flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded bg-emerald-100" /> {t.good}
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-amber-100" /> {t.few}
+        <span className="flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded bg-amber-100" /> {t.few}
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-red-100" /> {t.full}
+        <span className="flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded bg-red-100" /> {t.full}
         </span>
       </div>
     </div>
