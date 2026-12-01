@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { WeatherStrip } from "@/components/site/weather-strip";
 import { BookingWidget } from "@/components/site/booking/booking-widget";
+import { BeforeYouCome } from "@/components/site/before-you-come";
 import { getLang, type Lang } from "@/lib/i18n";
 
 const T: Record<Lang, Record<string, string>> = {
@@ -236,6 +237,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <BeforeYouCome lang={lang} />
 
       <section id="galeria" className="mx-auto max-w-6xl px-5 py-16">
         <SectionHead eyebrow={t.galleryEyebrow} title={t.galleryTitle} />

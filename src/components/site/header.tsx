@@ -6,12 +6,14 @@ const LINKS = {
   es: [
     { href: "#alojamiento", label: "Alojamiento" },
     { href: "#servicios", label: "Servicios" },
+    { href: "#antes-de-venir", label: "Antes de venir" },
     { href: "#galeria", label: "Galería" },
     { href: "#contacto", label: "Contacto" },
   ],
   en: [
     { href: "#alojamiento", label: "Lodging" },
     { href: "#servicios", label: "Services" },
+    { href: "#antes-de-venir", label: "Before you come" },
     { href: "#galeria", label: "Gallery" },
     { href: "#contacto", label: "Contact" },
   ],

@@ -73,6 +73,42 @@ async function main() {
     });
   }
 
+  const existingSiteInfo = await prisma.siteInfo.findFirst();
+  if (!existingSiteInfo) {
+    await prisma.siteInfo.create({
+      data: {
+        facilities: [
+          "Parrillas individuales en cada parcela",
+          "Baños y duchas con agua caliente",
+          "Proveeduría con productos básicos",
+          "Restaurante con comida casera",
+          "Wifi Starlink en el quincho",
+          "Río con ollas y saltos para nadar",
+        ],
+        allowed: [
+          "Perros pequeños con correa",
+          "Música baja hasta las 00hs",
+          "Pesca en el río (con permiso vigente)",
+          "Fogón solo en los lugares habilitados",
+        ],
+        prohibited: [
+          "Hacer fuego fuera de los fogones habilitados",
+          "Música fuerte después de las 00hs",
+          "Dejar residuos fuera de los cestos",
+          "Ingreso de mascotas grandes o sueltas",
+        ],
+        bring: [
+          "Repelente de insectos",
+          "Protector solar",
+          "Calzado para el río (ojotas o crocs)",
+          "Linterna o farol para la noche",
+          "Ropa de abrigo (las noches en la sierra refrescan)",
+          "Leña o carbón propio para el asador",
+        ],
+      },
+    });
+  }
+
   console.log(
     "Seed completo:",
     "2 usuarios,",

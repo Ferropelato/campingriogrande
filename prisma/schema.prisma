@@ -189,3 +189,12 @@ model Expense {
   createdById String
   createdBy   User     @relation(fields: [createdById], references: [id])
 }
+
+model SiteInfo {
+  id         String   @id @default(cuid())
+  facilities String[] @default([])
+  allowed    String[] @default([])
+  prohibited String[] @default([])
+  bring      String[] @default([])
+  updatedAt  DateTime @updatedAt
+}

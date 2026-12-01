@@ -24,6 +24,7 @@ export async function middleware(req: NextRequest) {
       pathname.startsWith("/admin/reportes") ||
       pathname.startsWith("/admin/tarifas") ||
       pathname.startsWith("/admin/backup") ||
+      pathname.startsWith("/admin/contenido") ||
       /^\/admin\/proveeduria\/productos\/[^/]+\/edit$/.test(pathname);
 
     if (ownerOnly && payload.role !== "DUENO") {
