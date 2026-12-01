@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { parseDate, findOverlap } from "@/lib/availability";
+import { totalForStay } from "@/lib/pricing";
 
 export type LodgingAvailability = {
   id: string;
@@ -10,6 +11,7 @@ export type LodgingAvailability = {
   type: string;
   capacity: number;
   available: boolean;
+  totalCents: number;
 };
 
 export async function checkAvailability(
@@ -39,17 +41,19 @@ export async function checkAvailability(
   });
 
   const collator = new Intl.Collator("es-AR", { numeric: true });
-  const results = lodgings
-    .map((l) => ({
+  const results = await Promise.all(
+    lodgings.map(async (l) => ({
       id: l.id,
       name: l.name,
       type: l.type,
       capacity: l.capacity,
       available: l.reservations.length === 0,
+      totalCents: await totalForStay(l, checkIn, checkOut),
     }))
-    .sort(
-      (a, b) => a.type.localeCompare(b.type) || collator.compare(a.name, b.name)
-    );
+  );
+  results.sort(
+    (a, b) => a.type.localeCompare(b.type) || collator.compare(a.name, b.name)
+  );
 
   return { results };
 }

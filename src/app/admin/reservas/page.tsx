@@ -58,12 +58,20 @@ export default async function ReservasPage() {
             Próximas reservas y ocupación de parcelas, cabañas y dormis.
           </p>
         </div>
-        <Link
-          href="/admin/reservas/nueva"
-          className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
-        >
-          + Nueva reserva
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href="/admin/reservas/planilla"
+            className="rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+          >
+            Planilla del día
+          </Link>
+          <Link
+            href="/admin/reservas/nueva"
+            className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+          >
+            + Nueva reserva
+          </Link>
+        </div>
       </div>
 
       <AlertsSection />

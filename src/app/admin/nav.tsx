@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/admin/reservas", label: "Reservas", roles: ["DUENO", "PROVEEDURIA"] },
   { href: "/admin/finanzas", label: "Finanzas", roles: ["DUENO"] },
   { href: "/admin/reportes", label: "Reportes", roles: ["DUENO"] },
+  { href: "/admin/tarifas", label: "Tarifas", roles: ["DUENO"] },
   { href: "/admin/usuarios", label: "Usuarios", roles: ["DUENO"] },
 ];
 

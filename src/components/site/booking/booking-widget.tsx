@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useRef, useState, useTransition } from "react";
 import {
   checkAvailability,
@@ -9,6 +10,7 @@ import {
 } from "./actions";
 import { AvailabilityPreview } from "./availability-preview";
 import { AvailabilityAlertForm } from "./availability-alert-form";
+import { formatMoney } from "@/lib/money";
 import type { Lang } from "@/lib/i18n";
 
 const TYPE_LABEL: Record<Lang, Record<string, string>> = {
@@ -44,6 +46,8 @@ const T = {
     thanksBody:
       "Te vamos a confirmar la disponibilidad real y cómo seguir con la seña por WhatsApp a la brevedad. Todavía no es una reserva confirmada.",
     locale: "es-AR",
+    totalStay: "total estadía",
+    trackLink: "Ver el estado de mi reserva →",
   },
   en: {
     heading: "Check availability",
@@ -72,6 +76,8 @@ const T = {
     thanksBody:
       "We'll confirm real availability and how to proceed with the deposit over WhatsApp shortly. This is not a confirmed booking yet.",
     locale: "en-US",
+    totalStay: "total stay",
+    trackLink: "Check my reservation status →",
   },
 };
 
@@ -124,6 +130,12 @@ export function BookingWidget({ lang = "es" }: { lang?: Lang }) {
           {t.thanksTitle}
         </h3>
         <p className="mt-2 text-sm text-emerald-800">{t.thanksBody}</p>
+        <Link
+          href="/mi-reserva"
+          className="mt-3 inline-block text-sm font-semibold text-emerald-900 underline"
+        >
+          {t.trackLink}
+        </Link>
       </div>
     );
   }
@@ -202,6 +214,11 @@ export function BookingWidget({ lang = "es" }: { lang?: Lang }) {
                 <span className="text-xs text-stone-400">
                   {typeLabel[r.type] ?? r.type} · {t.upTo} {r.capacity} {t.people}
                 </span>
+                {r.totalCents > 0 && (
+                  <span className="block text-xs font-semibold text-emerald-700">
+                    {formatMoney(r.totalCents)} {t.totalStay}
+                  </span>
+                )}
               </span>
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${

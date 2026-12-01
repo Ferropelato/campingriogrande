@@ -69,6 +69,22 @@ export default async function UsuariosPage() {
           </tbody>
         </table>
       </div>
+
+      <div className="rounded-2xl border border-stone-200 bg-white p-5">
+        <h2 className="text-sm font-semibold text-stone-700">
+          Copia de seguridad
+        </h2>
+        <p className="mt-1 text-sm text-stone-500">
+          Bajá un archivo con todos los datos cargados (productos, ventas,
+          reservas, gastos, usuarios) por las dudas.
+        </p>
+        <a
+          href="/admin/backup"
+          className="mt-3 inline-block rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+        >
+          Descargar copia de seguridad
+        </a>
+      </div>
     </div>
   );
 }

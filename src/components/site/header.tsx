@@ -18,8 +18,8 @@ const LINKS = {
 };
 
 const T = {
-  es: { book: "Reservar", panel: "Panel interno" },
-  en: { book: "Book now", panel: "Staff login" },
+  es: { book: "Reservar", panel: "Panel interno", myBooking: "Mi reserva" },
+  en: { book: "Book now", panel: "Staff login", myBooking: "My booking" },
 };
 
 export async function SiteHeader() {
@@ -45,6 +45,12 @@ export async function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <LanguageToggle lang={lang} />
+          <Link
+            href="/mi-reserva"
+            className="hidden text-sm font-semibold text-stone-600 hover:text-stone-900 sm:inline"
+          >
+            {t.myBooking}
+          </Link>
           <a
             href="#contacto"
             className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"

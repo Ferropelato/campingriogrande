@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/lib/money";
-import { PrintButton } from "./print-button";
+import { PrintButton } from "@/components/admin/print-button";
 
 const PAYMENT_LABEL: Record<string, string> = {
   EFECTIVO: "Efectivo",

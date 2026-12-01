@@ -2,8 +2,8 @@ import Link from "next/link";
 import { getLang } from "@/lib/i18n";
 
 const T = {
-  es: { access: "Acceso interno" },
-  en: { access: "Staff login" },
+  es: { access: "Acceso interno", myBooking: "Mi reserva" },
+  en: { access: "Staff login", myBooking: "My booking" },
 };
 
 export async function SiteFooter() {
@@ -16,12 +16,20 @@ export async function SiteFooter() {
         <strong className="text-stone-100">Camping Río Grande</strong> ·
         Villa Yacanto, Calamuchita, Córdoba
       </p>
-      <Link
-        href="/login"
-        className="mt-1 inline-block text-xs text-stone-500 hover:text-stone-300 hover:underline"
-      >
-        {t.access}
-      </Link>
+      <p className="mt-1 flex items-center justify-center gap-3 text-xs">
+        <Link
+          href="/mi-reserva"
+          className="text-stone-500 hover:text-stone-300 hover:underline"
+        >
+          {t.myBooking}
+        </Link>
+        <Link
+          href="/login"
+          className="text-stone-500 hover:text-stone-300 hover:underline"
+        >
+          {t.access}
+        </Link>
+      </p>
     </footer>
   );
 }
